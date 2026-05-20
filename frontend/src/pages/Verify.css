@@ -1,0 +1,375 @@
+.verify-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.verify-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.verify-header {
+  text-align: center;
+  color: white;
+  margin-bottom: 40px;
+}
+
+.verify-header h1 {
+  font-size: 36px;
+  margin: 0 0 10px 0;
+}
+
+.verify-header p {
+  font-size: 16px;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.verify-options {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.option-card {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.option-card h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #333;
+  font-size: 18px;
+}
+
+.option-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-card input {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.option-card input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.option-card p {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 15px 0;
+}
+
+.divider {
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary {
+  background-color: #667eea;
+  color: white;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  background-color: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #7f8c8d;
+}
+
+.btn-danger {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: #c0392b;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  color: #667eea;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Scanner */
+.scanner-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.scanner-container h2 {
+  margin-top: 0;
+  color: #333;
+}
+
+.video-feed {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 8px;
+  margin: 20px 0;
+  display: block;
+}
+
+/* Stamp Details */
+.print-friendly {
+  background: white;
+}
+
+.stamp-details-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.back-btn {
+  margin-bottom: 20px;
+  background-color: #95a5a6;
+  color: white;
+  padding: 10px 20px;
+}
+
+.back-btn:hover {
+  background-color: #7f8c8d;
+}
+
+.stamp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 3px solid #667eea;
+}
+
+.stamp-header h1 {
+  margin: 0;
+  color: #333;
+  font-size: 28px;
+}
+
+.status-badge {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.status-issued {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-verified {
+  background-color: #cfe2ff;
+  color: #084298;
+}
+
+.status-cancelled {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+.details-section {
+  margin-bottom: 30px;
+}
+
+.details-section h2 {
+  color: #2c3e50;
+  font-size: 18px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ecf0f1;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-item.full-width {
+  grid-column: 1 / -1;
+}
+
+.detail-item label {
+  font-weight: 600;
+  color: #7f8c8d;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+
+.detail-item p {
+  color: #333;
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.6;
+  padding: 8px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  border-left: 3px solid #667eea;
+  padding-left: 12px;
+}
+
+/* QR Section */
+.qr-section {
+  text-align: center;
+}
+
+.qr-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.qr-code {
+  max-width: 300px;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+}
+
+/* Print Actions */
+.print-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid #ecf0f1;
+}
+
+/* Print Styles */
+@media print {
+  .verify-page {
+    background: white;
+    padding: 0;
+  }
+
+  .stamp-details-container {
+    box-shadow: none;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .details-grid {
+    page-break-inside: avoid;
+  }
+
+  .details-section {
+    page-break-inside: avoid;
+  }
+
+  .detail-item p {
+    background-color: #fff;
+    border: 1px solid #ddd;
+  }
+
+  .stamp-header {
+    border-bottom: 2px solid #000;
+  }
+
+  .details-section h2 {
+    border-bottom: 1px solid #ddd;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .verify-options {
+    grid-template-columns: 1fr;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .stamp-details-container {
+    padding: 20px;
+  }
+
+  .stamp-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .verify-container {
+    padding: 20px 0;
+  }
+
+  .option-card {
+    padding: 20px;
+  }
+}
