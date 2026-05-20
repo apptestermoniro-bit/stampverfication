@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Verify from './pages/Verify';
+import NotFound from './pages/NotFound';
 import './App.css';
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
           />
           <Route path="/verify" element={<Verify />} />
           <Route path="/" element={<Navigate to="/verify" />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
     </Router>

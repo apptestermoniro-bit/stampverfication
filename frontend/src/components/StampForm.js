@@ -1,7 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { stampsAPI } from '../services/api';
+import CloseIcon from '@mui/icons-material/Close';
+import SaveIcon from '@mui/icons-material/Save';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
+import BadgeIcon from '@mui/icons-material/Badge';
+import ReceiptIcon from '@mui/icons-material/Receipt';
+import GavelIcon from '@mui/icons-material/Gavel';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import PersonIcon from '@mui/icons-material/Person';
+import TableChartIcon from '@mui/icons-material/TableChart';
 import './StampForm.css';
+
+const EMPTY_INFO_ROW = { type: '', name: '', cnic: '', contact: '', use_on_form: '' };
 
 function StampForm({ stamp, onClose }) {
   const [formData, setFormData] = useState({
@@ -26,49 +38,85 @@ function StampForm({ stamp, onClose }) {
     applicant_contact: '',
     applicant_cnic: '',
     applicant_email: '',
-    info1_type: '',
-    info1_name: '',
-    info1_cnic: '',
-    info1_contact: '',
-    info1_use_on_form: '',
-    info2_type: '',
-    info2_name: '',
-    info2_cnic: '',
-    info2_contact: '',
-    info2_use_on_form: '',
   });
+
+  // Dynamic info rows — start with 2 rows (matching original info1 + info2)
+  const [infoRows, setInfoRows] = useState([
+    { ...EMPTY_INFO_ROW },
+    { ...EMPTY_INFO_ROW },
+  ]);
 
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (stamp) {
-      setFormData(stamp);
+      const { id, unique_id, qr_code, created_at, updated_at, ...rest } = stamp;
+
+      // Extract info rows from flat stamp fields
+      const rows = [];
+      let i = 1;
+      while (rest[`info${i}_name`] !== undefined) {
+        rows.push({
+          type: rest[`info${i}_type`] || '',
+          name: rest[`info${i}_name`] || '',
+          cnic: rest[`info${i}_cnic`] || '',
+          contact: rest[`info${i}_contact`] || '',
+          use_on_form: rest[`info${i}_use_on_form`] || '',
+        });
+        // Remove from rest so they don't pollute formData
+        delete rest[`info${i}_type`];
+        delete rest[`info${i}_name`];
+        delete rest[`info${i}_cnic`];
+        delete rest[`info${i}_contact`];
+        delete rest[`info${i}_use_on_form`];
+        i++;
+      }
+
+      setFormData(rest);
+      setInfoRows(rows.length > 0 ? rows : [{ ...EMPTY_INFO_ROW }]);
     }
   }, [stamp]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleInfoChange = (index, field, value) => {
+    setInfoRows((prev) => prev.map((row, i) => i === index ? { ...row, [field]: value } : row));
+  };
+
+  const addInfoRow = () => setInfoRows((prev) => [...prev, { ...EMPTY_INFO_ROW }]);
+  const removeInfoRow = (index) => {
+    if (infoRows.length === 1) return toast.warning('At least one information row is required');
+    setInfoRows((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  // Flatten infoRows back to info1_*, info2_*, ... for the API
+  const buildPayload = () => {
+    const payload = { ...formData };
+    infoRows.forEach((row, i) => {
+      const n = i + 1;
+      payload[`info${n}_type`] = row.type;
+      payload[`info${n}_name`] = row.name;
+      payload[`info${n}_cnic`] = row.cnic;
+      payload[`info${n}_contact`] = row.contact;
+      payload[`info${n}_use_on_form`] = row.use_on_form;
+    });
+    return payload;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-
     try {
+      const payload = buildPayload();
       if (stamp) {
-        await stampsAPI.update(stamp.id, formData);
+        await stampsAPI.update(stamp.id, payload);
         toast.success('Stamp updated successfully');
       } else {
-        const response = await stampsAPI.create(formData);
+        await stampsAPI.create(payload);
         toast.success('Stamp created successfully');
-        if (response.data.qr_code) {
-          // Could download QR code here
-          console.log('QR Code generated:', response.data.qr_code);
-        }
       }
       onClose();
     } catch (error) {
@@ -78,123 +126,27 @@ function StampForm({ stamp, onClose }) {
     }
   };
 
-  const sections = [
-    {
-      title: 'Stamp Details',
-      fields: ['stamp_number', 'stamp_status', 'total_paid_amount'],
-    },
-    {
-      title: 'Challan Information',
-      fields: [
-        'challan_number',
-        'challan_type',
-        'branch_code',
-        'payment_reference',
-        'payment_date',
-        'stamp_amount',
-        'stamp_sno',
-        'vendor_stamp',
-      ],
-    },
-    {
-      title: 'Deed Detail',
-      fields: ['stamp_paper_type', 'challan_amount_paid_by', 'deed_type', 'court_fee'],
-    },
-    {
-      title: 'Location Information',
-      fields: ['district', 'tehsil'],
-    },
-    {
-      title: 'Applicant Information',
-      fields: ['applicant_name', 'applicant_contact', 'applicant_cnic', 'applicant_email'],
-    },
-    {
-      title: 'Information - Table 1',
-      fields: ['info1_type', 'info1_name', 'info1_cnic', 'info1_contact', 'info1_use_on_form'],
-    },
-    {
-      title: 'Information - Table 2',
-      fields: ['info2_type', 'info2_name', 'info2_cnic', 'info2_contact', 'info2_use_on_form'],
-    },
-  ];
-
-  const renderField = (fieldName) => {
-    const labels = {
-      stamp_number: 'Stamp Number',
-      stamp_status: 'Stamp Status',
-      total_paid_amount: 'Total Paid Amount',
-      challan_number: 'Challan Number',
-      challan_type: 'Challan Type',
-      branch_code: 'Branch Code',
-      payment_reference: 'Payment Reference',
-      payment_date: 'Payment Date',
-      stamp_amount: 'Stamp Amount',
-      stamp_sno: 'Stamp S.No',
-      vendor_stamp: 'Vendor Stamp',
-      stamp_paper_type: 'Stamp Paper Type',
-      challan_amount_paid_by: 'Challan Amount Paid By',
-      deed_type: 'Deed Type',
-      court_fee: 'Court Fee',
-      district: 'District',
-      tehsil: 'Tehsil',
-      applicant_name: 'Applicant Name',
-      applicant_contact: 'Applicant Contact',
-      applicant_cnic: 'Applicant CNIC',
-      applicant_email: 'Applicant Email',
-      info1_type: 'Type',
-      info1_name: 'Name',
-      info1_cnic: 'CNIC',
-      info1_contact: 'Contact',
-      info1_use_on_form: 'Use on Form',
-      info2_type: 'Type',
-      info2_name: 'Name',
-      info2_cnic: 'CNIC',
-      info2_contact: 'Contact',
-      info2_use_on_form: 'Use on Form',
-    };
-
-    const isSelect = ['stamp_status', 'challan_type', 'stamp_paper_type'].includes(fieldName);
-    const isDate = fieldName === 'payment_date';
-    const isEmail = fieldName === 'applicant_email';
-
-    if (isSelect) {
-      const options =
-        fieldName === 'stamp_status'
-          ? ['issued', 'verified', 'cancelled']
-          : fieldName === 'stamp_paper_type'
-            ? ['Judicial', 'Non-Judicial']
-            : ['Judicial', 'Non-Judicial'];
-
+  const renderField = (fieldName, label, options = null, type = 'text') => {
+    if (options) {
       return (
         <div key={fieldName} className="form-group">
-          <label>{labels[fieldName]}</label>
-          <select
-            name={fieldName}
-            value={formData[fieldName]}
-            onChange={handleChange}
-            required={!fieldName.includes('vendor') && !fieldName.includes('court_fee')}
-          >
+          <label>{label}</label>
+          <select name={fieldName} value={formData[fieldName]} onChange={handleChange}>
             <option value="">Select...</option>
-            {options.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
           </select>
         </div>
       );
     }
-
     return (
       <div key={fieldName} className="form-group">
-        <label>{labels[fieldName]}</label>
+        <label>{label}</label>
         <input
-          type={isDate ? 'date' : isEmail ? 'email' : 'text'}
+          type={type}
           name={fieldName}
-          value={formData[fieldName]}
+          value={formData[fieldName] || ''}
           onChange={handleChange}
-          required={!fieldName.includes('vendor') && !fieldName.includes('court_fee') && !fieldName.includes('email') && !fieldName.includes('use_on_form')}
-          placeholder={labels[fieldName]}
+          placeholder={label}
         />
       </div>
     );
@@ -205,27 +157,148 @@ function StampForm({ stamp, onClose }) {
       <div className="modal-content stamp-form">
         <div className="modal-header">
           <h2>{stamp ? 'Edit Stamp' : 'Add New Stamp'}</h2>
-          <button type="button" onClick={onClose} className="close-btn">
-            ✕
-          </button>
+          <button type="button" onClick={onClose} className="icon-btn-close"><CloseIcon /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="form-container">
-          {sections.map((section) => (
-            <div key={section.title} className="form-section">
-              <h3>{section.title}</h3>
-              <div className="form-grid">
-                {section.fields.map((field) => renderField(field))}
-              </div>
+
+          {/* Stamp Details */}
+          <div className="form-section">
+            <h3><BadgeIcon className="section-icon" /> Stamp Details</h3>
+            <div className="form-grid">
+              {renderField('stamp_number', 'Stamp Number')}
+              {renderField('stamp_status', 'Stamp Status', ['issued', 'verified', 'cancelled'])}
+              {renderField('total_paid_amount', 'Total Paid Amount')}
             </div>
-          ))}
+          </div>
+
+          {/* Challan Information */}
+          <div className="form-section">
+            <h3><ReceiptIcon className="section-icon" /> Challan Information</h3>
+            <div className="form-grid">
+              {renderField('challan_number', 'Challan Number')}
+              {renderField('challan_type', 'Challan Type', ['Judicial', 'Non-Judicial'])}
+              {renderField('branch_code', 'Branch Code')}
+              {renderField('payment_reference', 'Payment Reference')}
+              {renderField('payment_date', 'Payment Date', null, 'date')}
+              {renderField('stamp_amount', 'Stamp Amount')}
+              {renderField('stamp_sno', 'Stamp S.No')}
+              {renderField('vendor_stamp', 'Vendor Stamp')}
+            </div>
+          </div>
+
+          {/* Deed Detail */}
+          <div className="form-section">
+            <h3><GavelIcon className="section-icon" /> Deed Detail</h3>
+            <div className="form-grid">
+              {renderField('stamp_paper_type', 'Stamp Paper Type', ['Judicial', 'Non-Judicial'])}
+              {renderField('challan_amount_paid_by', 'Challan Amount Paid By')}
+              {renderField('deed_type', 'Deed Type')}
+              {renderField('court_fee', 'Court Fee')}
+            </div>
+          </div>
+
+          {/* Location */}
+          <div className="form-section">
+            <h3><LocationOnIcon className="section-icon" /> Location Information</h3>
+            <div className="form-grid">
+              {renderField('district', 'District')}
+              {renderField('tehsil', 'Tehsil')}
+            </div>
+          </div>
+
+          {/* Applicant */}
+          <div className="form-section">
+            <h3><PersonIcon className="section-icon" /> Applicant Information</h3>
+            <div className="form-grid">
+              {renderField('applicant_name', 'Applicant Name')}
+              {renderField('applicant_contact', 'Applicant Contact')}
+              {renderField('applicant_cnic', 'Applicant CNIC')}
+              {renderField('applicant_email', 'Applicant Email', null, 'email')}
+            </div>
+          </div>
+
+          {/* Dynamic Information Table */}
+          <div className="form-section">
+            <div className="info-table-header">
+              <h3><TableChartIcon className="section-icon" /> Information Table</h3>
+              <button type="button" className="btn-add-row" onClick={addInfoRow}>
+                <AddCircleIcon fontSize="small" /> Add Row
+              </button>
+            </div>
+
+            <div className="info-cards-list">
+              {infoRows.map((row, index) => (
+                <div key={index} className="info-card">
+                  <div className="info-card-header">
+                    <span className="info-card-num">Entry {index + 1}</span>
+                    <button
+                      type="button"
+                      className="btn-remove-row"
+                      onClick={() => removeInfoRow(index)}
+                      title="Remove entry"
+                    >
+                      <RemoveCircleIcon fontSize="small" />
+                    </button>
+                  </div>
+                  <div className="info-card-grid">
+                    <div className="form-group">
+                      <label>Type</label>
+                      <input
+                        type="text"
+                        value={row.type}
+                        onChange={(e) => handleInfoChange(index, 'type', e.target.value)}
+                        placeholder="e.g. Buyer, Seller"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Name / Company Name</label>
+                      <input
+                        type="text"
+                        value={row.name}
+                        onChange={(e) => handleInfoChange(index, 'name', e.target.value)}
+                        placeholder="Full name"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>CNIC / NTN</label>
+                      <input
+                        type="text"
+                        value={row.cnic}
+                        onChange={(e) => handleInfoChange(index, 'cnic', e.target.value)}
+                        placeholder="CNIC or NTN"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Contact #</label>
+                      <input
+                        type="text"
+                        value={row.contact}
+                        onChange={(e) => handleInfoChange(index, 'contact', e.target.value)}
+                        placeholder="Contact number"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label>Use on Form</label>
+                      <input
+                        type="text"
+                        value={row.use_on_form}
+                        onChange={(e) => handleInfoChange(index, 'use_on_form', e.target.value)}
+                        placeholder="Yes / No"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
           <div className="form-actions">
             <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? 'Saving...' : 'Save Stamp'}
+              <SaveIcon fontSize="small" /> {loading ? 'Saving...' : 'Save Stamp'}
             </button>
             <button type="button" onClick={onClose} className="btn btn-secondary">
-              Cancel
+              <CloseIcon fontSize="small" /> Cancel
             </button>
           </div>
         </form>

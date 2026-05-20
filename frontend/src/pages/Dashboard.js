@@ -1,10 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { stampsAPI } from '../services/api';
 import StampForm from '../components/StampForm';
 import StampList from '../components/StampList';
+import ChangePasswordModal from '../components/ChangePasswordModal';
+import ManageAdminsModal from '../components/ManageAdminsModal';
 import './Dashboard.css';
+
+// MUI Icons
+import SearchIcon from '@mui/icons-material/Search';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import LockResetIcon from '@mui/icons-material/LockReset';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import LogoutIcon from '@mui/icons-material/Logout';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 
 function Dashboard() {
   const [stamps, setStamps] = useState([]);
@@ -13,10 +26,24 @@ function Dashboard() {
   const [editingStamp, setEditingStamp] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [showBulkImport, setShowBulkImport] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [showManageAdmins, setShowManageAdmins] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
+  const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+  useEffect(() => { fetchStamps(); }, []);
+
   useEffect(() => {
-    fetchStamps();
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const fetchStamps = async (search = '') => {
@@ -24,7 +51,7 @@ function Dashboard() {
       setLoading(true);
       const response = await stampsAPI.getAll(search);
       setStamps(response.data.stamps);
-    } catch (error) {
+    } catch {
       toast.error('Error fetching stamps');
     } finally {
       setLoading(false);
@@ -43,70 +70,91 @@ function Dashboard() {
     navigate('/login');
   };
 
-  const handleAddNew = () => {
-    setEditingStamp(null);
-    setShowForm(true);
-  };
-
-  const handleEdit = (stamp) => {
-    setEditingStamp(stamp);
-    setShowForm(true);
-  };
-
+  const handleEdit = (stamp) => { setEditingStamp(stamp); setShowForm(true); };
   const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this stamp?')) {
-      try {
-        await stampsAPI.delete(id);
-        toast.success('Stamp deleted successfully');
-        fetchStamps(searchTerm);
-      } catch (error) {
-        toast.error('Error deleting stamp');
-      }
-    }
+    if (!window.confirm('Delete this stamp?')) return;
+    try {
+      await stampsAPI.delete(id);
+      toast.success('Stamp deleted');
+      fetchStamps(searchTerm);
+    } catch { toast.error('Error deleting stamp'); }
   };
-
-  const handleFormClose = () => {
-    setShowForm(false);
-    setEditingStamp(null);
-    fetchStamps(searchTerm);
-  };
+  const handleFormClose = () => { setShowForm(false); setEditingStamp(null); fetchStamps(searchTerm); };
 
   const handleBulkImport = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     try {
       setLoading(true);
       const response = await stampsAPI.bulkImport(file);
-      toast.success(`Imported ${response.data.imported} stamps successfully`);
-      if (response.data.errors.length > 0) {
-        toast.warning(`${response.data.errors.length} rows had errors`);
-      }
+      toast.success(`Imported ${response.data.imported} stamps`);
+      if (response.data.errors.length > 0) toast.warning(`${response.data.errors.length} rows had errors`);
       setShowBulkImport(false);
       fetchStamps(searchTerm);
-    } catch (error) {
-      toast.error('Error importing stamps');
-    } finally {
-      setLoading(false);
-    }
+    } catch { toast.error('Error importing stamps'); }
+    finally { setLoading(false); }
   };
+
+  const getInitials = (username) => username ? username.slice(0, 2).toUpperCase() : 'AD';
 
   return (
     <div className="dashboard">
+      {/* ── Header ── */}
       <header className="dashboard-header no-print">
         <div className="container">
           <div className="header-content">
-            <h1>Stamp Management System</h1>
-            <button onClick={handleLogout} className="btn btn-danger">
-              Logout
-            </button>
+            {/* Brand */}
+            <div className="header-brand">
+              <VerifiedUserIcon className="brand-icon" />
+              <div>
+                <span className="brand-title">Stamp Verification System</span>
+                <span className="brand-sub">Admin Portal</span>
+              </div>
+            </div>
+
+            {/* User profile dropdown */}
+            <div className="header-user" ref={dropdownRef}>
+              <button className="user-profile-btn" onClick={() => setDropdownOpen(!dropdownOpen)}>
+                <div className="user-avatar">{getInitials(currentUser.username)}</div>
+                <div className="user-info">
+                  <span className="user-name">{currentUser.username || 'Admin'}</span>
+                  <span className="user-role">{currentUser.role || 'admin'}</span>
+                </div>
+                <KeyboardArrowDownIcon className={`dropdown-arrow ${dropdownOpen ? 'open' : ''}`} />
+              </button>
+
+              {dropdownOpen && (
+                <div className="user-dropdown">
+                  <div className="dropdown-header">
+                    <div className="dropdown-avatar">{getInitials(currentUser.username)}</div>
+                    <div>
+                      <div className="dropdown-username">{currentUser.username}</div>
+                      <div className="dropdown-role">{currentUser.role}</div>
+                    </div>
+                  </div>
+                  <div className="dropdown-divider" />
+                  <button className="dropdown-item" onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
+                    <LockResetIcon fontSize="small" /> Change Password
+                  </button>
+                  <button className="dropdown-item" onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
+                    <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
+                  </button>
+                  <div className="dropdown-divider" />
+                  <button className="dropdown-item dropdown-item-danger" onClick={handleLogout}>
+                    <LogoutIcon fontSize="small" /> Logout
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
+      {/* ── Main content ── */}
       <div className="container">
         <div className="dashboard-actions no-print">
           <div className="search-box">
+            <SearchIcon className="search-icon" />
             <input
               type="text"
               placeholder="Search by name, CNIC, stamp number..."
@@ -115,11 +163,11 @@ function Dashboard() {
             />
           </div>
           <div className="action-buttons">
-            <button onClick={handleAddNew} className="btn btn-primary">
-              + Add New Stamp
+            <button onClick={() => { setEditingStamp(null); setShowForm(true); }} className="btn btn-primary">
+              <AddCircleIcon fontSize="small" /> Add New Stamp
             </button>
             <button onClick={() => setShowBulkImport(!showBulkImport)} className="btn btn-secondary">
-              📁 Bulk Import
+              <UploadFileIcon fontSize="small" /> Bulk Import
             </button>
           </div>
         </div>
@@ -127,33 +175,22 @@ function Dashboard() {
         {showBulkImport && (
           <div className="card no-print">
             <h3>Bulk Import from CSV</h3>
-            <p>Upload a CSV file with stamp data. The file should include all required fields.</p>
-            <input
-              type="file"
-              accept=".csv"
-              onChange={handleBulkImport}
-              className="file-input"
-            />
+            <p>Upload a CSV file with stamp data.</p>
+            <input type="file" accept=".csv" onChange={handleBulkImport} className="file-input" />
           </div>
         )}
 
         {loading ? (
           <div className="loading">Loading stamps...</div>
         ) : (
-          <StampList
-            stamps={stamps}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+          <StampList stamps={stamps} onEdit={handleEdit} onDelete={handleDelete} />
         )}
       </div>
 
-      {showForm && (
-        <StampForm
-          stamp={editingStamp}
-          onClose={handleFormClose}
-        />
-      )}
+      {/* ── Modals ── */}
+      {showForm && <StampForm stamp={editingStamp} onClose={handleFormClose} />}
+      {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
+      {showManageAdmins && <ManageAdminsModal onClose={() => setShowManageAdmins(false)} />}
     </div>
   );
 }

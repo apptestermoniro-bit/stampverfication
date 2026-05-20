@@ -27,6 +27,10 @@ api.interceptors.request.use(
 export const authAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
   verifyToken: () => api.get('/auth/verify'),
+  changePassword: (data) => api.put('/auth/change-password', data),
+  getAdmins: () => api.get('/auth/admins'),
+  addAdmin: (data) => api.post('/auth/admins', data),
+  deleteAdmin: (id) => api.delete(`/auth/admins/${id}`),
 };
 
 // Stamps API

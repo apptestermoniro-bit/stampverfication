@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { stampsAPI } from '../services/api';
+import PrintIcon from '@mui/icons-material/Print';
+import PersonIcon from '@mui/icons-material/Person';
+import SearchIcon from '@mui/icons-material/Search';
+import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
+import TableChartIcon from '@mui/icons-material/TableChart';
 import './Verify.css';
 
 function Verify() {
@@ -16,9 +21,7 @@ function Verify() {
   const uid = searchParams.get('uid');
 
   useEffect(() => {
-    if (uid) {
-      fetchStampData(uid);
-    }
+    if (uid) fetchStampData(uid);
   }, [uid]);
 
   const fetchStampData = async (stampUid) => {
@@ -26,7 +29,7 @@ function Verify() {
       setLoading(true);
       const response = await stampsAPI.verify(stampUid);
       setStamp(response.data.stamp);
-    } catch (error) {
+    } catch {
       toast.error('Stamp not found or invalid QR code');
       setStamp(null);
     } finally {
@@ -44,304 +47,302 @@ function Verify() {
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         streamRef.current = stream;
         setShowQRScanner(true);
       }
-    } catch (error) {
+    } catch {
       toast.error('Unable to access camera');
     }
   };
 
   const stopCamera = () => {
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current.getTracks().forEach((t) => t.stop());
       setShowQRScanner(false);
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  // Collect dynamic info rows
+  const getInfoRows = (stampData) => {
+    const rows = [];
+    let i = 1;
+    while (stampData[`info${i}_name`] !== undefined) {
+      rows.push({
+        type: stampData[`info${i}_type`] || '—',
+        name: stampData[`info${i}_name`] || '—',
+        cnic: stampData[`info${i}_cnic`] || '—',
+        contact: stampData[`info${i}_contact`] || '—',
+        use_on_form: stampData[`info${i}_use_on_form`] || '—',
+      });
+      i++;
+    }
+    return rows;
   };
 
+  // ── Search / landing ──
   if (!stamp && !showQRScanner) {
     return (
-      <div className="verify-page">
-        <div className="verify-container">
-          <div className="verify-header">
-            <h1>📋 Stamp Verification System</h1>
-            <p>Scan QR code or enter Stamp ID to verify</p>
-          </div>
-
-          <div className="verify-options">
-            <div className="option-card">
-              <h3>Manual Input</h3>
-              <form onSubmit={handleManualSearch}>
+      <div className="vp-page">
+        <div className="vp-search-wrap">
+          <div className="vp-search-card">
+            <div className="vp-search-logo">
+              <PrintIcon style={{ fontSize: 28, color: '#27ae60' }} />
+              <span>Stamp Verification System</span>
+            </div>
+            <p className="vp-search-sub">Enter a Stamp ID or scan a QR code to verify</p>
+            <form onSubmit={handleManualSearch} className="vp-search-form">
+              <div className="vp-search-input-wrap">
+                <SearchIcon className="vp-search-icon" />
                 <input
                   type="text"
-                  placeholder="Enter Stamp ID (e.g., KP-PSW-XXXXXXXXX)"
+                  placeholder="Enter Stamp ID (e.g. KP-PSW-XXXXXXXXX)"
                   value={manualUid}
                   onChange={(e) => setManualUid(e.target.value)}
                   required
                 />
-                <button type="submit" className="btn btn-primary">
-                  Search
-                </button>
-              </form>
-            </div>
-
-            <div className="divider">OR</div>
-
-            <div className="option-card">
-              <h3>Scan QR Code</h3>
-              <p>Use your device camera to scan the QR code</p>
-              <button onClick={startCamera} className="btn btn-primary">
-                📱 Open Camera
+              </div>
+              <button type="submit" className="vp-btn vp-btn-primary" disabled={loading}>
+                {loading ? 'Searching...' : 'Verify Stamp'}
               </button>
-            </div>
+            </form>
+            <div className="vp-divider"><span>OR</span></div>
+            <button onClick={startCamera} className="vp-btn vp-btn-outline">
+              <QrCodeScannerIcon fontSize="small" /> Scan QR Code
+            </button>
           </div>
-
-          {loading && <div className="loading">Verifying stamp...</div>}
         </div>
+        <footer className="vp-footer">© 2026 _ Powered by KPITB</footer>
       </div>
     );
   }
 
   if (showQRScanner) {
     return (
-      <div className="verify-page">
-        <div className="scanner-container">
-          <h2>Point Camera at QR Code</h2>
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            className="video-feed"
-          />
-          <button onClick={stopCamera} className="btn btn-danger">
-            Close Camera
-          </button>
+      <div className="vp-page">
+        <div className="vp-search-wrap">
+          <div className="vp-search-card">
+            <h3 style={{ marginTop: 0 }}>Point Camera at QR Code</h3>
+            <video ref={videoRef} autoPlay playsInline className="vp-video" />
+            <button onClick={stopCamera} className="vp-btn vp-btn-danger">Close Camera</button>
+          </div>
         </div>
+        <footer className="vp-footer">© 2026 _ Powered by KPITB</footer>
       </div>
     );
   }
 
-  // Display stamp details
-  return (
-    <div className="verify-page print-friendly">
-      <button
-        onClick={() => setStamp(null)}
-        className="btn btn-secondary back-btn no-print"
-      >
-        ← Back
-      </button>
+  // ── Stamp detail view ──
+  const infoRows = getInfoRows(stamp);
+  const infoTable1 = infoRows.slice(0, Math.ceil(infoRows.length / 2));
+  const infoTable2 = infoRows.slice(Math.ceil(infoRows.length / 2));
 
-      <div className="stamp-details-container">
-        <div className="stamp-header">
-          <h1>Stamp Details</h1>
-          <span className={`status-badge status-${stamp.stamp_status}`}>
-            {stamp.stamp_status.toUpperCase()}
-          </span>
-        </div>
-
-        {/* Stamp Details Section */}
-        <section className="details-section">
-          <h2>Stamp Details</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Stamp Number</label>
-              <p>{stamp.stamp_number}</p>
-            </div>
-            <div className="detail-item">
-              <label>Unique ID</label>
-              <p>{stamp.unique_id}</p>
-            </div>
-            <div className="detail-item">
-              <label>Stamp Status</label>
-              <p>{stamp.stamp_status}</p>
-            </div>
-            <div className="detail-item">
-              <label>Total Paid Amount</label>
-              <p>PKR {stamp.total_paid_amount}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Deed Details */}
-        <section className="details-section">
-          <h2>Deed Detail</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Stamp Paper Type</label>
-              <p>{stamp.stamp_paper_type}</p>
-            </div>
-            <div className="detail-item">
-              <label>Deed Type</label>
-              <p>{stamp.deed_type}</p>
-            </div>
-            <div className="detail-item">
-              <label>Challan Amount Paid By</label>
-              <p>{stamp.challan_amount_paid_by}</p>
-            </div>
-            <div className="detail-item">
-              <label>Court Fee</label>
-              <p>{stamp.court_fee || 'N/A'}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Challan Information */}
-        <section className="details-section">
-          <h2>Challan Information</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Challan Number</label>
-              <p>{stamp.challan_number}</p>
-            </div>
-            <div className="detail-item">
-              <label>Challan Type</label>
-              <p>{stamp.challan_type}</p>
-            </div>
-            <div className="detail-item">
-              <label>Branch Code</label>
-              <p>{stamp.branch_code}</p>
-            </div>
-            <div className="detail-item">
-              <label>Payment Reference</label>
-              <p>{stamp.payment_reference}</p>
-            </div>
-            <div className="detail-item">
-              <label>Payment Date</label>
-              <p>{new Date(stamp.payment_date).toLocaleDateString()}</p>
-            </div>
-            <div className="detail-item">
-              <label>Stamp Amount</label>
-              <p>PKR {stamp.stamp_amount}</p>
-            </div>
-            <div className="detail-item">
-              <label>Stamp S.No</label>
-              <p>{stamp.stamp_sno}</p>
-            </div>
-            <div className="detail-item">
-              <label>Vendor Stamp</label>
-              <p>{stamp.vendor_stamp || 'N/A'}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Location Information */}
-        <section className="details-section">
-          <h2>Location Information</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>District</label>
-              <p>{stamp.district}</p>
-            </div>
-            <div className="detail-item">
-              <label>Tehsil</label>
-              <p>{stamp.tehsil}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Applicant Information */}
-        <section className="details-section">
-          <h2>Applicant Information</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Name</label>
-              <p>{stamp.applicant_name}</p>
-            </div>
-            <div className="detail-item">
-              <label>Contact</label>
-              <p>{stamp.applicant_contact}</p>
-            </div>
-            <div className="detail-item">
-              <label>CNIC</label>
-              <p>{stamp.applicant_cnic}</p>
-            </div>
-            <div className="detail-item">
-              <label>Email</label>
-              <p>{stamp.applicant_email || 'N/A'}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Information Table 1 */}
-        <section className="details-section">
-          <h2>Information - Table 1</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Type</label>
-              <p>{stamp.info1_type}</p>
-            </div>
-            <div className="detail-item">
-              <label>Name / Company Name</label>
-              <p>{stamp.info1_name}</p>
-            </div>
-            <div className="detail-item">
-              <label>CNIC / NTN</label>
-              <p>{stamp.info1_cnic}</p>
-            </div>
-            <div className="detail-item">
-              <label>Contact #</label>
-              <p>{stamp.info1_contact}</p>
-            </div>
-            <div className="detail-item full-width">
-              <label>Use on Form</label>
-              <p>{stamp.info1_use_on_form || 'N/A'}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Information Table 2 */}
-        <section className="details-section">
-          <h2>Information - Table 2</h2>
-          <div className="details-grid">
-            <div className="detail-item">
-              <label>Type</label>
-              <p>{stamp.info2_type}</p>
-            </div>
-            <div className="detail-item">
-              <label>Name / Company Name</label>
-              <p>{stamp.info2_name}</p>
-            </div>
-            <div className="detail-item">
-              <label>CNIC / NTN</label>
-              <p>{stamp.info2_cnic}</p>
-            </div>
-            <div className="detail-item">
-              <label>Contact #</label>
-              <p>{stamp.info2_contact}</p>
-            </div>
-            <div className="detail-item full-width">
-              <label>Use on Form</label>
-              <p>{stamp.info2_use_on_form || 'N/A'}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* QR Code Display */}
-        {stamp.qr_code && (
-          <section className="details-section qr-section">
-            <h2>QR Code</h2>
-            <div className="qr-container">
-              <img src={stamp.qr_code} alt="QR Code" className="qr-code" />
-            </div>
-          </section>
+  const renderInfoTable = (rows) => (
+    <table className="vp-table">
+      <thead>
+        <tr>
+          <th>TYPE</th>
+          <th>NAME / COMPANY NAME</th>
+          <th>CNIC / NTN</th>
+          <th>CONTACT #</th>
+          <th>USE ON FORM</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            <td>{r.type}</td>
+            <td>{r.name}</td>
+            <td>{r.cnic}</td>
+            <td>{r.contact}</td>
+            <td>{r.use_on_form}</td>
+          </tr>
+        ))}
+        {rows.length === 0 && (
+          <tr><td colSpan={5} className="vp-empty">No data</td></tr>
         )}
+      </tbody>
+    </table>
+  );
 
-        {/* Print Button */}
-        <div className="print-actions no-print">
-          <button onClick={handlePrint} className="btn btn-primary">
-            🖨️ Print Verification
-          </button>
+  return (
+    <div className="vp-page vp-page-result">
+      <div className="vp-result-wrap">
+        <div className="vp-card">
+
+          {/* ── Stamp Details ── */}
+          <div className="vp-section">
+            <div className="vp-section-title">
+              <PrintIcon className="vp-sec-icon" />
+              Stamp Details
+            </div>
+
+            {/* Row 1: Stamp Number + Stamp Status */}
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Stamp Number</span>
+                <span className="vp-value">{stamp.stamp_number}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Stamp Status</span>
+                <span className={`vp-status-badge vp-status-${stamp.stamp_status}`}>
+                  {stamp.stamp_status}
+                </span>
+              </div>
+            </div>
+
+            {/* Row 2: Total Stamp Amount + Total Paid Amount */}
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Total Stamp Amount (Rs)</span>
+                <span className="vp-value">{stamp.stamp_amount}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Total Paid Amount</span>
+                <span className="vp-value">{stamp.total_paid_amount}</span>
+              </div>
+            </div>
+
+            {/* Challan table */}
+            <div className="vp-table-wrap">
+              <table className="vp-table">
+                <thead>
+                  <tr>
+                    <th>CHALLAN NUMBER</th>
+                    <th>TYPE</th>
+                    <th>BRANCH CODE</th>
+                    <th>PAYMENT REFERENCE</th>
+                    <th>PAYMENT DATE</th>
+                    <th>STAMP AMOUNT</th>
+                    <th>STAMP S.NO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{stamp.challan_number}</td>
+                    <td><span className="vp-type-badge">{stamp.challan_type}</span></td>
+                    <td>{stamp.branch_code}</td>
+                    <td>{stamp.payment_reference}</td>
+                    <td>{stamp.payment_date}</td>
+                    <td>{stamp.stamp_amount}</td>
+                    <td>
+                      {stamp.stamp_sno}
+                      {stamp.vendor_stamp && <><br /><span className="vp-sub">Vendor Stamp</span></>}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* ── Deed Detail ── */}
+          <div className="vp-section">
+            <div className="vp-section-title">
+              <span className="vp-sec-emoji">🗒</span>
+              Deed Detail
+            </div>
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Stamp Paper Type</span>
+                <span className="vp-value">{stamp.stamp_paper_type}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Deed Type</span>
+                <span className="vp-value">{stamp.deed_type || '—'}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Court Fee</span>
+                <span className="vp-value">{stamp.court_fee || '—'}</span>
+              </div>
+            </div>
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Challan Amount Paid By</span>
+                <span className="vp-value">{stamp.challan_amount_paid_by}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Challan Information ── */}
+          <div className="vp-section">
+            <div className="vp-section-title">
+              <span className="vp-sec-emoji">🗂</span>
+              Challan Information
+            </div>
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">District</span>
+                <span className="vp-value">{stamp.district}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Tehsil</span>
+                <span className="vp-value">{stamp.tehsil}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Applicant Information ── */}
+          <div className="vp-section">
+            <div className="vp-section-title">
+              <PersonIcon className="vp-sec-icon" />
+              Applicant Information
+            </div>
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Name</span>
+                <span className="vp-value">{stamp.applicant_name}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">CNIC</span>
+                <span className="vp-value">{stamp.applicant_cnic}</span>
+              </div>
+            </div>
+            <div className="vp-inline-row">
+              <div className="vp-inline-field">
+                <span className="vp-label">Contact</span>
+                <span className="vp-value">{stamp.applicant_contact}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Email</span>
+                <span className="vp-value">{stamp.applicant_email || '—'}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Information Table 1 ── */}
+          {infoTable1.length > 0 && (
+            <div className="vp-section">
+              <div className="vp-section-title">
+                <TableChartIcon className="vp-sec-icon" />
+                Information
+              </div>
+              <div className="vp-table-wrap">{renderInfoTable(infoTable1)}</div>
+            </div>
+          )}
+
+          {/* ── Information Table 2 ── */}
+          {infoTable2.length > 0 && (
+            <div className="vp-section">
+              <div className="vp-section-title">
+                <TableChartIcon className="vp-sec-icon" />
+                Information
+              </div>
+              <div className="vp-table-wrap">{renderInfoTable(infoTable2)}</div>
+            </div>
+          )}
+
+          {/* ── Actions ── */}
+          <div className="vp-actions no-print">
+            <button onClick={() => setStamp(null)} className="vp-btn vp-btn-primary">
+              HOME
+            </button>
+          </div>
+
         </div>
       </div>
+      <footer className="vp-footer">© 2026 _ Powered by KPITB</footer>
     </div>
   );
 }
