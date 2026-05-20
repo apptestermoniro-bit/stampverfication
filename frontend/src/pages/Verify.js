@@ -3,10 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { stampsAPI } from '../services/api';
 import PrintIcon from '@mui/icons-material/Print';
+import HandshakeIcon from '@mui/icons-material/Handshake';
+import DescriptionIcon from '@mui/icons-material/Description';
 import PersonIcon from '@mui/icons-material/Person';
+import HowToRegIcon from '@mui/icons-material/HowToReg';
 import SearchIcon from '@mui/icons-material/Search';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
-import TableChartIcon from '@mui/icons-material/TableChart';
 import './Verify.css';
 
 function Verify() {
@@ -47,16 +49,39 @@ function Verify() {
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
-        setShowQRScanner(true);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast.error('Camera not supported on this device.');
+        return;
       }
-    } catch {
-      toast.error('Unable to access camera');
+
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+
+      streamRef.current = stream;
+      setShowQRScanner(true); // video element renders after this
+    } catch (error) {
+      if (error?.name === 'NotAllowedError') {
+        toast.error('Camera permission denied. Please allow camera access.');
+      } else if (error?.name === 'NotFoundError') {
+        toast.error('No camera found on this device.');
+      } else if (error?.name === 'NotReadableError') {
+        toast.error('Camera is already in use by another app.');
+      } else {
+        toast.error('Unable to access camera.');
+      }
     }
   };
+
+  // Attach stream to video element after scanner view mounts
+  useEffect(() => {
+    if (showQRScanner && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [showQRScanner]);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -240,7 +265,7 @@ function Verify() {
           {/* ── Deed Detail ── */}
           <div className="vp-section">
             <div className="vp-section-title">
-              <span className="vp-sec-emoji">🗒</span>
+              <HandshakeIcon className="vp-sec-icon" />
               Deed Detail
             </div>
             <div className="vp-inline-row">
@@ -252,15 +277,15 @@ function Verify() {
                 <span className="vp-label">Deed Type</span>
                 <span className="vp-value">{stamp.deed_type || '—'}</span>
               </div>
-              <div className="vp-inline-field">
-                <span className="vp-label">Court Fee</span>
-                <span className="vp-value">{stamp.court_fee || '—'}</span>
-              </div>
             </div>
             <div className="vp-inline-row">
               <div className="vp-inline-field">
                 <span className="vp-label">Challan Amount Paid By</span>
                 <span className="vp-value">{stamp.challan_amount_paid_by}</span>
+              </div>
+              <div className="vp-inline-field">
+                <span className="vp-label">Court Fee</span>
+                <span className="vp-value">{stamp.court_fee || '—'}</span>
               </div>
             </div>
           </div>
@@ -268,7 +293,7 @@ function Verify() {
           {/* ── Challan Information ── */}
           <div className="vp-section">
             <div className="vp-section-title">
-              <span className="vp-sec-emoji">🗂</span>
+              <DescriptionIcon className="vp-sec-icon" />
               Challan Information
             </div>
             <div className="vp-inline-row">
@@ -315,23 +340,23 @@ function Verify() {
           {infoTable1.length > 0 && (
             <div className="vp-section">
               <div className="vp-section-title">
-                <TableChartIcon className="vp-sec-icon" />
-                Information
+                <HowToRegIcon className="vp-sec-icon" />
+                A Information
               </div>
               <div className="vp-table-wrap">{renderInfoTable(infoTable1)}</div>
             </div>
           )}
 
           {/* ── Information Table 2 ── */}
-          {infoTable2.length > 0 && (
+          {/* {infoTable2.length > 0 && (
             <div className="vp-section">
               <div className="vp-section-title">
-                <TableChartIcon className="vp-sec-icon" />
-                Information
+                <HowToRegIcon className="vp-sec-icon" />
+                B Information
               </div>
               <div className="vp-table-wrap">{renderInfoTable(infoTable2)}</div>
             </div>
-          )}
+          )} */}
 
           {/* ── Actions ── */}
           <div className="vp-actions no-print">

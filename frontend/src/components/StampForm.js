@@ -40,9 +40,8 @@ function StampForm({ stamp, onClose }) {
     applicant_email: '',
   });
 
-  // Dynamic info rows — start with 2 rows (matching original info1 + info2)
+  // Dynamic info rows — default 1 row
   const [infoRows, setInfoRows] = useState([
-    { ...EMPTY_INFO_ROW },
     { ...EMPTY_INFO_ROW },
   ]);
 
@@ -50,20 +49,11 @@ function StampForm({ stamp, onClose }) {
 
   useEffect(() => {
     if (stamp) {
-      const { id, unique_id, qr_code, created_at, updated_at, ...rest } = stamp;
+      const { id, unique_id, qr_code, created_at, updated_at, info_rows, ...rest } = stamp;
 
-      // Extract info rows from flat stamp fields
-      const rows = [];
+      // Remove legacy flat info fields from formData
       let i = 1;
       while (rest[`info${i}_name`] !== undefined) {
-        rows.push({
-          type: rest[`info${i}_type`] || '',
-          name: rest[`info${i}_name`] || '',
-          cnic: rest[`info${i}_cnic`] || '',
-          contact: rest[`info${i}_contact`] || '',
-          use_on_form: rest[`info${i}_use_on_form`] || '',
-        });
-        // Remove from rest so they don't pollute formData
         delete rest[`info${i}_type`];
         delete rest[`info${i}_name`];
         delete rest[`info${i}_cnic`];
@@ -73,7 +63,31 @@ function StampForm({ stamp, onClose }) {
       }
 
       setFormData(rest);
-      setInfoRows(rows.length > 0 ? rows : [{ ...EMPTY_INFO_ROW }]);
+
+      // Load info rows from JSON column if available, else fall back to legacy fields
+      if (info_rows) {
+        try {
+          const parsed = typeof info_rows === 'string' ? JSON.parse(info_rows) : info_rows;
+          setInfoRows(parsed.length > 0 ? parsed : [{ ...EMPTY_INFO_ROW }]);
+        } catch {
+          setInfoRows([{ ...EMPTY_INFO_ROW }]);
+        }
+      } else {
+        // Legacy: reconstruct from info1_*, info2_*
+        const rows = [];
+        let j = 1;
+        while (stamp[`info${j}_name`] !== undefined) {
+          rows.push({
+            type: stamp[`info${j}_type`] || '',
+            name: stamp[`info${j}_name`] || '',
+            cnic: stamp[`info${j}_cnic`] || '',
+            contact: stamp[`info${j}_contact`] || '',
+            use_on_form: stamp[`info${j}_use_on_form`] || '',
+          });
+          j++;
+        }
+        setInfoRows(rows.length > 0 ? rows : [{ ...EMPTY_INFO_ROW }]);
+      }
     }
   }, [stamp]);
 
@@ -92,17 +106,10 @@ function StampForm({ stamp, onClose }) {
     setInfoRows((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Flatten infoRows back to info1_*, info2_*, ... for the API
+  // Send info_rows as JSON array — backend handles flattening
   const buildPayload = () => {
     const payload = { ...formData };
-    infoRows.forEach((row, i) => {
-      const n = i + 1;
-      payload[`info${n}_type`] = row.type;
-      payload[`info${n}_name`] = row.name;
-      payload[`info${n}_cnic`] = row.cnic;
-      payload[`info${n}_contact`] = row.contact;
-      payload[`info${n}_use_on_form`] = row.use_on_form;
-    });
+    payload.info_rows = JSON.stringify(infoRows);
     return payload;
   };
 
