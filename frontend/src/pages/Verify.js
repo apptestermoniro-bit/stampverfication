@@ -199,6 +199,7 @@ function Verify() {
                                             <th class="snipcss0-6-26-32">Stamp Amount</th>
                                             <th class="snipcss0-6-26-33">Stamp S.No</th>
                                         </tr>
+                                       
                                         
                                     </thead>
                                     <tbody class="snipcss0-4-23-34">
