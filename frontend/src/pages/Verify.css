@@ -159,13 +159,13 @@
 
 /* ── 4-col info table ── */
 .vp-info-table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  width: 100%;
 }
 
 .vp-info-table {
   border-collapse: collapse;
   width: 100%;
+  min-width: 600px;
 }
 
 .vp-td {
@@ -180,8 +180,7 @@
 
 /* ── Bordered challan table ── */
 .vp-table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  width: 100%;
 }
 
 .vp-challan-table {
@@ -190,6 +189,7 @@
   color: #677788;
   font-size: 0.9375rem;
   vertical-align: middle;
+  min-width: 1000px;
 }
 
 .vp-thead-spacer {
@@ -262,6 +262,24 @@
   border-radius: 0.3125rem;
   box-shadow: 0 2px 14px rgba(38, 60, 85, 0.16);
   overflow: hidden;
+}
+
+/* Information table header white background */
+.vp-info-card table thead {
+  background-color: #fff !important;
+}
+
+.vp-info-card table thead th {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119);
+  border: 1px solid #d4d8dd;
+  padding: 0.625rem 1.5rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
 }
 
 /* ── HOME button row ── */
