@@ -149,3 +149,24 @@
     display: none;
   }
 }
+
+.btn-share {
+  background-color: #27ae60;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-share:hover {
+  background-color: #219150;
+}
+
+.btn-info,
+.btn-danger,
+.btn-share,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

@@ -1,10 +1,28 @@
 import React from 'react';
+import ShareIcon from '@mui/icons-material/Share';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import QrCode2Icon from '@mui/icons-material/QrCode2';
+import { toast } from 'react-toastify';
 import './StampList.css';
+
+const VERIFY_URL = process.env.REACT_APP_VERIFY_URL || 'http://localhost:3000';
 
 function StampList({ stamps, onEdit, onDelete }) {
   if (stamps.length === 0) {
     return <div className="no-data">No stamps found</div>;
   }
+
+  const handleShare = (stamp) => {
+    const link = `${VERIFY_URL}/verify?uid=${stamp.unique_id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(() => {
+        toast.success('Verification link copied to clipboard');
+      });
+    } else {
+      window.prompt('Copy this verification link:', link);
+    }
+  };
 
   return (
     <div className="stamp-list-container">
@@ -41,14 +59,21 @@ function StampList({ stamps, onEdit, onDelete }) {
                   className="btn btn-sm btn-info"
                   title="Edit"
                 >
-                  Edit
+                  <EditIcon fontSize="small" /> Edit
                 </button>
                 <button
                   onClick={() => onDelete(stamp.id)}
                   className="btn btn-sm btn-danger"
                   title="Delete"
                 >
-                  Delete
+                  <DeleteIcon fontSize="small" /> Delete
+                </button>
+                <button
+                  onClick={() => handleShare(stamp)}
+                  className="btn btn-sm btn-share"
+                  title="Copy verification link"
+                >
+                  <ShareIcon fontSize="small" /> Share
                 </button>
                 {stamp.qr_code && (
                   <a
@@ -57,7 +82,7 @@ function StampList({ stamps, onEdit, onDelete }) {
                     className="btn btn-sm btn-secondary"
                     title="Download QR"
                   >
-                    QR
+                    <QrCode2Icon fontSize="small" /> QR
                   </a>
                 )}
               </td>
