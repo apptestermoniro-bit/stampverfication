@@ -165,63 +165,57 @@ function Verify() {
               <i className="fa fa-print" style={{ marginTop: '-5px' }} />
               Stamp Details
             </h5>
-           <div class="row g-3 snipcss0-2-2-5" bis_skin_checked="1">
-                                                                                                                                    
-                                <table class="snipcss0-3-5-6">
-                                    <tbody class="snipcss0-4-6-7"><tr class="snipcss0-5-7-8">
-                                        <td class="TD snipcss0-6-8-9"><b class="snipcss0-7-9-10">Stamp Number</b></td>
-                                        <td class="TD snipcss0-6-8-11">{stamp.stamp_number}</td>
-                                        <td class="TD snipcss0-6-8-12"><b class="snipcss0-7-12-13">Stamp Status</b></td>
-                                        <td class="TD snipcss0-6-8-14 XXsnipcss_extracted_selector_selectionXX snipcss0-0-0-1 tether-element-attached-top tether-element-attached-center tether-target-attached-top tether-target-attached-center">  <button className="vp-btn-success vp-btn-sm">
+            <div className="row g-3">
+              <table className="vp-basic-table">
+                <tbody>
+                  <tr>
+                    <td className="TD"><b>Stamp Number</b></td>
+                    <td className="TD">{stamp.stamp_number}</td>
+                    <td className="TD"><b>Stamp Status</b></td>
+                    <td className="TD">
+                      <button className="vp-btn-success vp-btn-sm">
                         {stamp.stamp_status.charAt(0).toUpperCase() + stamp.stamp_status.slice(1)}
-                      </button></td>
-                                    </tr>
-                                    <tr class="snipcss0-5-7-16">
-                                        <td class="TD snipcss0-6-16-17"><b class="snipcss0-7-17-18">Total Stamp Amount (Rs)</b></td>
-                                        <td class="TD snipcss0-6-16-19">{stamp.stamp_amount}</td>
-                                        <td class="TD snipcss0-6-16-20"><b class="snipcss0-7-20-21">Total Paid Amount</b></td>
-                                                                                <td class="TD snipcss0-6-16-22">{stamp.total_paid_amount}</td>
-                                                                                
-                                    </tr>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="TD"><b>Total Stamp Amount (Rs)</b></td>
+                    <td className="TD">{stamp.stamp_amount}</td>
+                    <td className="TD"><b>Total Paid Amount</b></td>
+                    <td className="TD">{stamp.total_paid_amount}</td>
+                  </tr>
+                </tbody>
+              </table>
 
-                                </tbody></table>
-
-                                <table class="table table-bordered table-responsive snipcss0-3-5-23" id="deedTable">
-                                    <thead class="snipcss0-4-23-24">
-                                        <tr class="snipcss0-5-24-25">
-                                        </tr>
-                                        <tr class="snipcss0-5-24-26">
-                                            <th class="snipcss0-6-26-27">Challan Number</th>
-                                            <th class="snipcss0-6-26-28">Type</th>
-                                            <th class="snipcss0-6-26-29">Branch Code</th>
-                                            <th class="snipcss0-6-26-30">Payment Reference</th>
-                                            <th class="snipcss0-6-26-31">Payment Date</th>
-                                            <th class="snipcss0-6-26-32">Stamp Amount</th>
-                                            <th class="snipcss0-6-26-33">Stamp S.No</th>
-                                        </tr>
-                                       
-                                        
-                                    </thead>
-                                    <tbody class="snipcss0-4-23-34">
-                                                                                    <tr class="snipcss0-5-34-35">
-                                                <td class="snipcss0-6-35-36">{stamp.challan_number}</td>
-                                                <td class="snipcss0-6-35-37">
-                                                                                                            <button className="vp-btn-success vp-btn-sm vp-btn-block">
+              <table className="table table-bordered table-responsive vp-challan-table" id="deedTable">
+                <thead>
+                  <tr>
+                    <th>Challan Number</th>
+                    <th>Type</th>
+                    <th>Branch Code</th>
+                    <th>Payment Reference</th>
+                    <th>Payment Date</th>
+                    <th>Stamp Amount</th>
+                    <th>Stamp S.No</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{stamp.challan_number}</td>
+                    <td>
+                      <button className="vp-btn-success vp-btn-sm vp-btn-block">
                         {stamp.challan_type}
                       </button>
-                                                                                                    </td>
-                                                <td class="snipcss0-6-35-39">{stamp.branch_code}</td>
-                                                <td class="snipcss0-6-35-40">{stamp.payment_reference}</td>
-                                                <td class="snipcss0-6-35-41">
-                                                                                                            {stamp.payment_date}
-                                                                                                    </td>
-                                                <td class="snipcss0-6-35-42">{stamp.stamp_amount}</td>
-                                                <td class="snipcss0-6-35-43">{stamp.stamp_sno}{stamp.vendor_stamp ? <><br /><small>Vendor Stamp</small></> : null}</td>
-                                            </tr>
-                                                                                                                                                                                                                    </tbody>
-                                </table>
-
-                            </div>
+                    </td>
+                    <td>{stamp.branch_code}</td>
+                    <td>{stamp.payment_reference}</td>
+                    <td>{stamp.payment_date}</td>
+                    <td>{stamp.stamp_amount}</td>
+                    <td>{stamp.stamp_sno}{stamp.vendor_stamp ? <><br /><small>Vendor Stamp</small></> : null}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
             <hr className="vp-hr" />
 
@@ -230,25 +224,24 @@ function Verify() {
               <i className="fa fa-handshake" style={{ marginTop: '-5px' }} />
               Deed Detail
             </h5>
-            <div class="row g-3 snipcss0-2-2-47" bis_skin_checked="1">
-                                <table class="snipcss0-3-47-48">
-                                    <tbody class="snipcss0-4-48-49"><tr class="snipcss0-5-49-50">
-                                        <td class="TD snipcss0-6-50-51"><b class="snipcss0-7-51-52">Stamp Paper Type</b></td>
-                                        <td class="TD snipcss0-6-50-53">
-                                                                                            {stamp.stamp_paper_type}
-                                                                                    </td>
-
-                                        <td class="TD snipcss0-6-50-54"><b class="snipcss0-7-54-55">Deed Type</b></td>
-                                        <td class="TD snipcss0-6-50-56">{stamp.deed_type || ''}</td>
-                                    </tr>
-                                    <tr class="snipcss0-5-49-57">
-                                        <td class="TD snipcss0-6-57-58"><b class="snipcss0-7-58-59">Challan Amount Paid By</b></td>
-                                        <td class="TD snipcss0-6-57-60">{stamp.challan_amount_paid_by}</td>
-                                        <td class="TD snipcss0-6-57-61"><b class="snipcss0-7-61-62"></b></td>
-                                        <td class="TD snipcss0-6-57-63"></td>
-                                    </tr>
-                                </tbody></table>
-                            </div>
+            <div className="row g-3">
+              <table className="vp-basic-table">
+                <tbody>
+                  <tr>
+                    <td className="TD"><b>Stamp Paper Type</b></td>
+                    <td className="TD">{stamp.stamp_paper_type}</td>
+                    <td className="TD"><b>Deed Type</b></td>
+                    <td className="TD">{stamp.deed_type || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="TD"><b>Challan Amount Paid By</b></td>
+                    <td className="TD">{stamp.challan_amount_paid_by}</td>
+                    <td className="TD"><b></b></td>
+                    <td className="TD"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
             <hr className="vp-hr" />
 
@@ -257,17 +250,18 @@ function Verify() {
               <i className="bx bx-file" style={{ marginTop: '-5px' }} />
               Challan Information
             </h5>
-            <div class="row g-3 snipcss0-2-2-67" bis_skin_checked="1">
-                                <table class="snipcss0-3-67-68">
-                                    <tbody class="snipcss0-4-68-69">
-                                      <tr class="snipcss0-5-69-70">
-                                        <td class="TD snipcss0-6-70-71"><b class="snipcss0-7-71-72">District</b></td>
-                                        <td class="TD snipcss0-6-70-73">{stamp.district}</td>
-                                        <td class="TD snipcss0-6-70-74"><b class="snipcss0-7-74-75">Tehsil</b></td>
-                                        <td class="TD snipcss0-6-70-76">{stamp.tehsil}</td>
-                                    </tr>
-                                </tbody></table>
-                            </div>
+            <div className="row g-3">
+              <table className="vp-basic-table">
+                <tbody>
+                  <tr>
+                    <td className="TD"><b>District</b></td>
+                    <td className="TD">{stamp.district}</td>
+                    <td className="TD"><b>Tehsil</b></td>
+                    <td className="TD">{stamp.tehsil}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
             <hr className="vp-hr" />
 
@@ -276,63 +270,41 @@ function Verify() {
               <i className="fa fa-user" style={{ marginTop: '-5px' }} />
               Applicant Information
             </h5>
-            {/* <div className="vp-info-table-wrap">
-              <table className="vp-info-table">
+            <div className="row g-3">
+              <table className="vp-basic-table">
                 <tbody>
                   <tr>
-                    <td className="vp-td"><b>Name</b></td>
-                    <td className="vp-td">{stamp.applicant_name}</td>
-                    <td className="vp-td"><b>CNIC</b></td>
-                    <td className="vp-td">{stamp.applicant_cnic}</td>
+                    <td className="TD"><b>Name</b></td>
+                    <td className="TD">{stamp.applicant_name}</td>
+                    <td className="TD"><b>CNIC</b></td>
+                    <td className="TD">{stamp.applicant_cnic}</td>
                   </tr>
                   <tr>
-                    <td className="vp-td"><b>Contact</b></td>
-                    <td className="vp-td">{stamp.applicant_contact}</td>
-                    <td className="vp-td"><b>Email</b></td>
-                    <td className="vp-td">{stamp.applicant_email || ''}</td>
+                    <td className="TD"><b>Contact</b></td>
+                    <td className="TD">{stamp.applicant_contact}</td>
+                    <td className="TD"><b>Email</b></td>
+                    <td className="TD">{stamp.applicant_email || ''}</td>
                   </tr>
                 </tbody>
               </table>
-            </div> */}
-            <div class="row g-3 snipcss0-2-2-80" bis_skin_checked="1">
-                                <table class="snipcss0-3-80-81">
-                                    <tbody class="snipcss0-4-81-82"><tr class="snipcss0-5-82-83">
-                                        <td class="TD snipcss0-6-83-84"><b class="snipcss0-7-84-85">Name</b></td>
-                                        <td class="TD snipcss0-6-83-86">
-                                            {stamp.applicant_name}
-                                        </td>
-
-                                        <td class="TD snipcss0-6-83-87"><b class="snipcss0-7-87-88">CNIC</b></td>
-                                        <td class="TD snipcss0-6-83-89">{stamp.applicant_cnic}</td>
-                                    </tr>
-                                    <tr class="snipcss0-5-82-90">
-                                        <td class="TD snipcss0-6-90-91"><b class="snipcss0-7-91-92">Contact</b></td>
-                                        <td class="TD snipcss0-6-90-93">
-                                            {stamp.applicant_contact}
-                                        </td>
-
-                                        <td class="TD snipcss0-6-90-94"><b class="snipcss0-7-94-95">Email</b></td>
-                                        <td class="TD snipcss0-6-90-96">{stamp.applicant_email || ''}</td>
-                                    </tr>
-                                </tbody></table>
-                            </div>
+            </div>
 
             <hr className="vp-hr" />
 
             {/* Information rows */}
             {infoRows.map((row, idx) => (
               <div key={idx}>
-                {/* <div className="vp-info-row-wrap">
-                  <div className="vp-info-row-heading">
+                <div className="row my-3">
+                  <div className="col-md-6">
                     <h5 className="vp-section-heading">
-                      <i className="bx bx-user-check" />
+                      <i className="bx bx-user-check" style={{ marginTop: '-5px' }} />
                       Information
                     </h5>
                   </div>
-                  <div className="vp-info-row-table">
-                    <div className="vp-info-card">
-                      <div className="vp-table-scroll">
-                        <table className="vp-challan-table">
+                  <div className="row">
+                    <div className="col-md-12">
+                      <div className="vp-info-card">
+                        <table className="table table-bordered">
                           <thead>
                             <tr>
                               <th>TYPE</th>
@@ -342,7 +314,7 @@ function Verify() {
                               <th>Use On Form</th>
                             </tr>
                           </thead>
-                          <tbody>
+                          <tbody className="table-border-bottom-0">
                             <tr>
                               <td>{row.type}</td>
                               <td>{row.name}</td>
@@ -355,43 +327,7 @@ function Verify() {
                       </div>
                     </div>
                   </div>
-                </div> */}
-                <div class="row my-3 snipcss0-2-2-121" bis_skin_checked="1">
-                                 <div className="vp-info-row-heading">
-                    <h5 className="vp-section-heading">
-                      <i className="bx bx-user-check"  style={{ marginTop: '-5px' }}/>
-                      Information
-                    </h5>
-                  </div>
-                                <div class="row snipcss0-3-121-125" bis_skin_checked="1">
-                                    <div class="col-md-12 snipcss0-4-125-126" bis_skin_checked="1">
-                                        <div class="card snipcss0-5-126-127" bis_skin_checked="1">
-                                            <table class="table table-bordered snipcss0-6-127-128">
-                                                <thead class="snipcss0-7-105-106">
-                                                    <tr class="snipcss0-8-106-107">
-                                                        <th class="snipcss0-9-107-108">TYPE</th>
-                                                        <th class="snipcss0-9-107-109">NAME / COMPANY NAME</th>
-                                                        <th class="snipcss0-9-107-110">CNIC / NTN</th>
-                                                        <th class="snipcss0-9-107-111">Contact #</th>
-                                                        <th class="snipcss0-9-107-112">Use On Form</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="table-border-bottom-0 TableFirstParty snipcss0-7-128-136">
-                                                                                                                                                                                                                                                                                    <tr class="snipcss0-8-136-137">
-                                                                <td class="snipcss0-9-137-138">{row.type}</td>
-                                                                <td class="snipcss0-9-137-139">{row.name}</td>
-                                                                <td class="snipcss0-9-137-140">{row.cnic}</td>
-                                                                <td class="snipcss0-9-137-141">{row.contact}</td>
-                                                                <td class="snipcss0-9-137-142">{row.use_on_form}</td>
-
-                                                                
-                                                            </tr>
-                                                                                                                                                            </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                </div>
                 {idx < infoRows.length - 1 && <hr className="vp-hr" />}
               </div>
             ))}
