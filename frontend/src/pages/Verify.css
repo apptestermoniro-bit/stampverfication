@@ -190,6 +190,21 @@
   font-size: 0.9375rem;
   vertical-align: middle;
   min-width: 1000px;
+  border: 1px solid #d4d8dd;
+}
+
+/* Bootstrap table-bordered override */
+.table-bordered {
+  border: 1px solid #d4d8dd !important;
+}
+
+.table-bordered > thead > tr > th,
+.table-bordered > tbody > tr > th,
+.table-bordered > tfoot > tr > th,
+.table-bordered > thead > tr > td,
+.table-bordered > tbody > tr > td,
+.table-bordered > tfoot > tr > td {
+  border: 1px solid #d4d8dd !important;
 }
 
 .vp-thead-spacer {
@@ -280,6 +295,37 @@
   font-weight: 700;
   text-align: left;
   white-space: nowrap;
+}
+
+/* Force white background for snipcss classes */
+thead.snipcss0-7-105-106 {
+  background-color: #fff !important;
+}
+
+thead.snipcss0-7-105-106 th {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+}
+
+.snipcss0-9-107-108,
+.snipcss0-9-107-109,
+.snipcss0-9-107-110,
+.snipcss0-9-107-111,
+.snipcss0-9-107-112 {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+}
+
+/* Challan table header white background */
+.snipcss0-6-26-27,
+.snipcss0-6-26-28,
+.snipcss0-6-26-29,
+.snipcss0-6-26-30,
+.snipcss0-6-26-31,
+.snipcss0-6-26-32,
+.snipcss0-6-26-33 {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
 }
 
 /* ── HOME button row ── */

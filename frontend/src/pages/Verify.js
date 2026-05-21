@@ -189,7 +189,8 @@ function Verify() {
                                 <table class="table table-bordered table-responsive snipcss0-3-5-23" id="deedTable">
                                     <thead class="snipcss0-4-23-24">
                                         <tr class="snipcss0-5-24-25">
-                                        </tr><tr class="snipcss0-5-24-26">
+                                        </tr>
+                                        <tr class="snipcss0-5-24-26">
                                             <th class="snipcss0-6-26-27">Challan Number</th>
                                             <th class="snipcss0-6-26-28">Type</th>
                                             <th class="snipcss0-6-26-29">Branch Code</th>
@@ -257,7 +258,8 @@ function Verify() {
             </h5>
             <div class="row g-3 snipcss0-2-2-67" bis_skin_checked="1">
                                 <table class="snipcss0-3-67-68">
-                                    <tbody class="snipcss0-4-68-69"><tr class="snipcss0-5-69-70">
+                                    <tbody class="snipcss0-4-68-69">
+                                      <tr class="snipcss0-5-69-70">
                                         <td class="TD snipcss0-6-70-71"><b class="snipcss0-7-71-72">District</b></td>
                                         <td class="TD snipcss0-6-70-73">{stamp.district}</td>
                                         <td class="TD snipcss0-6-70-74"><b class="snipcss0-7-74-75">Tehsil</b></td>
@@ -363,14 +365,14 @@ function Verify() {
                                 <div class="row snipcss0-3-121-125" bis_skin_checked="1">
                                     <div class="col-md-12 snipcss0-4-125-126" bis_skin_checked="1">
                                         <div class="card snipcss0-5-126-127" bis_skin_checked="1">
-                                            <table class="table snipcss0-6-127-128">
-                                                <thead class="snipcss0-7-128-129">
-                                                    <tr class="snipcss0-8-129-130">
-                                                        <th class="snipcss0-9-130-131">TYPE</th>
-                                                        <th class="snipcss0-9-130-132">NAME / COMPANY NAME</th>
-                                                        <th class="snipcss0-9-130-133">CNIC / NTN</th>
-                                                        <th class="snipcss0-9-130-134">Contact #</th>
-                                                        <th class="snipcss0-9-130-135">Use On Form</th>
+                                            <table class="table table-bordered snipcss0-6-127-128">
+                                                <thead class="snipcss0-7-105-106">
+                                                    <tr class="snipcss0-8-106-107">
+                                                        <th class="snipcss0-9-107-108">TYPE</th>
+                                                        <th class="snipcss0-9-107-109">NAME / COMPANY NAME</th>
+                                                        <th class="snipcss0-9-107-110">CNIC / NTN</th>
+                                                        <th class="snipcss0-9-107-111">Contact #</th>
+                                                        <th class="snipcss0-9-107-112">Use On Form</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="table-border-bottom-0 TableFirstParty snipcss0-7-128-136">
