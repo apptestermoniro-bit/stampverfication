@@ -1,0 +1,437 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap');
+
+/* ── Page ── */
+.vp-page {
+  min-height: 100vh;
+  background: #f2f2f6;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.47;
+  color: #677788;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Search / landing ── */
+.vp-search-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+.vp-search-card {
+  background: #fff;
+  border-radius: 0.3125rem;
+  box-shadow: 0 2px 14px rgba(38, 60, 85, 0.16);
+  border: 0;
+  padding: 1.375rem;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vp-search-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: rgb(81, 99, 119);
+  font-family: Rubik, serif;
+}
+
+.vp-search-sub { font-size: 13px; color: #939faa; margin: 0; }
+
+.vp-search-form { display: flex; flex-direction: column; gap: 10px; }
+
+.vp-search-input-wrap { position: relative; display: flex; align-items: center; }
+.vp-search-icon { position: absolute; left: 10px; color: #aaa; font-size: 18px !important; }
+.vp-search-input-wrap input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid #d4d8dd;
+  border-radius: 0.25rem;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  color: #677788;
+  box-sizing: border-box;
+}
+.vp-search-input-wrap input:focus {
+  outline: none;
+  border-color: #39da8a;
+  box-shadow: 0 0 0 3px rgba(57, 218, 138, 0.12);
+}
+
+.vp-divider { display: flex; align-items: center; gap: 10px; color: #bbb; font-size: 12px; }
+.vp-divider::before, .vp-divider::after { content: ''; flex: 1; height: 1px; background: #eee; }
+
+/* ── Search page buttons ── */
+.vp-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.469rem 1.375rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #fff;
+  border: 1px solid #39da8a;
+  border-radius: 0.25rem;
+  background-color: #39da8a;
+  transition: 0.2s ease-in-out;
+  box-shadow: rgba(147, 158, 170, 0.4) 0px 2px 4px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.vp-btn:hover { background-color: #28c76f; border-color: #28c76f; }
+.vp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.vp-btn-primary { background-color: #39da8a; border-color: #39da8a; }
+.vp-btn-outline { background-color: #39da8a; border-color: #39da8a; }
+.vp-btn-danger  { background-color: #ff5b5c; border-color: #ff5b5c; }
+.vp-btn-danger:hover { background-color: #e74c3c; }
+
+/* ── Result page ── */
+.vp-page-result { background: #f2f2f6; }
+
+.vp-result-wrap {
+  flex: 1;
+  padding: 40px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bootstrap card exact match — not responsive, fixed layout */
+.vp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  word-wrap: break-word;
+  background-color: #fff;
+  border: 0 solid #d4d8dd;
+  border-radius: 0.3125rem;
+  background-clip: padding-box;
+  box-shadow: 0 2px 14px rgba(38, 60, 85, 0.16);
+  flex: 1 1 auto;
+  overflow: visible;
+}
+
+.vp-card-body {
+  flex: 1 1 auto;
+  padding: 1.375rem;
+}
+
+/* ── Section heading ── */
+.vp-section-heading {
+  font-family: Rubik, "Times New Roman", serif;
+  font-weight: 500;
+  line-height: 1.1;
+  color: rgb(81, 99, 119);
+  font-size: 1.125rem;
+  margin: 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vp-section-heading i {
+  font-size: 1rem;
+  color: rgb(81, 99, 119);
+}
+
+/* ── HR ── */
+.vp-hr {
+  color: #d4d8dd;
+  margin: 1rem 0;
+  opacity: 1;
+  border: 0;
+  border-top: 1px solid #d4d8dd;
+}
+
+/* ── 4-col info table ── */
+.vp-basic-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.vp-basic-table tbody tr {
+  border: none !important;
+}
+
+.vp-basic-table tbody tr td {
+  border-bottom: none !important;
+}
+
+.TD {
+  width: 25%;
+  padding: 4px 2px;
+  color: #677788;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+.TD b { 
+  font-weight: 700;
+  color: #677788; 
+}
+
+.vp-info-table-wrap {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.vp-info-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 600px;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.vp-info-table tbody tr {
+  border: none !important;
+}
+
+.vp-info-table tbody tr td {
+  border-bottom: none !important;
+}
+
+.vp-td {
+  width: 25%;
+  padding: 4px 2px;
+  color: #677788;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+.vp-td b { 
+  font-weight: 900;
+  color: #677788; 
+}
+
+/* ── Bordered challan table ── */
+.vp-table-scroll {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.vp-challan-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #677788;
+  font-size: 0.9375rem;
+  vertical-align: middle;
+  min-width: 1000px;
+  border: 1px solid #d4d8dd;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Bootstrap table-bordered override */
+.table-bordered {
+  border: 1px solid #d4d8dd !important;
+}
+
+.table-bordered > thead > tr > th,
+.table-bordered > tbody > tr > th,
+.table-bordered > tfoot > tr > th,
+.table-bordered > thead > tr > td,
+.table-bordered > tbody > tr > td,
+.table-bordered > tfoot > tr > td {
+  border: 1px solid #d4d8dd !important;
+}
+
+.vp-thead-spacer {
+  border: 1px solid #d4d8dd;
+}
+
+.vp-challan-table thead tr:not(.vp-thead-spacer) {
+  border: 1px solid #d4d8dd;
+}
+
+/* Force font for all table headers */
+table th {
+  font-family: "IBM Plex Sans", -apple-system, "system-ui", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+  border: 1px solid #d4d8dd !important;
+  padding: 0.625rem 1.5rem !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+.vp-challan-table th {
+  padding: 0.625rem 1.5rem;
+  border: 1px solid #d4d8dd;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: rgb(81, 99, 119);
+  text-align: left;
+  background: #fff;
+  white-space: nowrap;
+  font-family: "IBM Plex Sans", -apple-system, "system-ui", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif !important;
+}
+
+.vp-challan-table tbody tr {
+  border: 1px solid #d4d8dd;
+}
+
+.vp-challan-table td {
+  padding: 0.625rem 1.5rem;
+  border: 1px solid #d4d8dd;
+  color: #677788;
+  vertical-align: middle;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/* ── btn-success btn-sm (Bootstrap match) ── */
+.vp-btn-success {
+  cursor: pointer;
+  display: inline-block;
+  padding: 0.3125rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.47;
+  color: #fff;
+  text-align: center;
+  vertical-align: middle;
+  background-color: #39da8a;
+  border: 1px solid #39da8a;
+  border-radius: 0.1875rem;
+  transition: 0.15s ease-in-out;
+  font-family: inherit;
+  box-shadow: none;
+}
+.vp-btn-success:hover { background-color: #28c76f; border-color: #28c76f; }
+
+.vp-btn-block { display: block; width: 100%; }
+
+/* ── Info section layout ── */
+.vp-info-row-wrap {
+  margin: 1rem 0;
+}
+
+.vp-info-row-heading { margin-bottom: 0.5rem; }
+
+.vp-info-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border: 0 solid #d4d8dd;
+  border-radius: 0.3125rem;
+  box-shadow: 0 2px 14px rgba(38, 60, 85, 0.16);
+  overflow: visible;
+}
+
+/* Allow table content to overflow the info card and prevent wrapping
+   so long texts flow out of the card and are reachable by scrolling */
+.vp-info-card table th,
+.vp-info-card table td {
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* Information table header white background */
+.vp-info-card table thead {
+  background-color: #fff !important;
+}
+
+.vp-info-card table thead th {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119);
+  border: 1px solid #d4d8dd;
+  padding: 0.625rem 1.5rem;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  font-family: "IBM Plex Sans", -apple-system, "system-ui", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif !important;
+}
+
+/* Force white background for snipcss classes */
+thead.snipcss0-7-105-106 {
+  background-color: #fff !important;
+}
+
+thead.snipcss0-7-105-106 th {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+}
+
+.snipcss0-9-107-108,
+.snipcss0-9-107-109,
+.snipcss0-9-107-110,
+.snipcss0-9-107-111,
+.snipcss0-9-107-112 {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+}
+
+/* Challan table header white background */
+.snipcss0-6-26-27,
+.snipcss0-6-26-28,
+.snipcss0-6-26-29,
+.snipcss0-6-26-30,
+.snipcss0-6-26-31,
+.snipcss0-6-26-32,
+.snipcss0-6-26-33 {
+  background-color: #fff !important;
+  color: rgb(81, 99, 119) !important;
+}
+
+/* ── HOME button row ── */
+.vp-home-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+/* ── Footer ── */
+.vp-footer {
+  flex: 0 0 auto;
+  color: #677788;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.9375rem;
+  padding: 0.5rem 1.875rem;
+}
+.vp-footer a {
+  color: #677788;
+  text-decoration: none;
+  font-weight: 600;
+}
+.vp-footer a:hover { color: #5a8dee; }
+
+/* ── Camera ── */
+.vp-video {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 4px;
+  margin: 12px 0;
+  display: block;
+}
+
+/* ── Print ── */
+@media print {
+  .vp-page { background: #fff; }
+  .vp-card { box-shadow: none; }
+  .no-print { display: none !important; }
+}

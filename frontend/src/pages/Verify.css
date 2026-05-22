@@ -337,7 +337,15 @@ table th {
   border: 0 solid #d4d8dd;
   border-radius: 0.3125rem;
   box-shadow: 0 2px 14px rgba(38, 60, 85, 0.16);
-  overflow: hidden;
+  overflow: visible;
+}
+
+/* Allow table content to overflow the info card and prevent wrapping
+   so long texts flow out of the card and are reachable by scrolling */
+.vp-info-card table th,
+.vp-info-card table td {
+  white-space: nowrap;
+  overflow: visible;
 }
 
 /* Information table header white background */
