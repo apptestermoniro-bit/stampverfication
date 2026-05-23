@@ -94,7 +94,7 @@ function Verify() {
   const Footer = () => (
     <footer className="vp-footer">
       ©2026 , Powered by{' '}
-      <a href="#" target="_blank" rel="noreferrer">KPITB</a>
+      <span>KPITB</span>
     </footer>
   );
 
