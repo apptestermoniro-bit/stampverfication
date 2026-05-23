@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { Html5Qrcode } from 'html5-qrcode';
 import { stampsAPI } from '../services/api';
 import SearchIcon from '@mui/icons-material/Search';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import './Verify.css';
+
+const QR_ELEMENT_ID = 'qr-reader';
 
 function Verify() {
   const [searchParams] = useSearchParams();
@@ -12,18 +15,61 @@ function Verify() {
   const [loading, setLoading] = useState(false);
   const [manualUid, setManualUid] = useState('');
   const [showQRScanner, setShowQRScanner] = useState(false);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
+  const html5QrRef = useRef(null);
+  const scannerActiveRef = useRef(false);
 
   const uid = searchParams.get('uid');
 
   useEffect(() => { if (uid) fetchStampData(uid); }, [uid]);
 
+  // Start scanner when showQRScanner becomes true
   useEffect(() => {
-    if (showQRScanner && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-    }
+    if (!showQRScanner) return;
+
+    const scanner = new Html5Qrcode(QR_ELEMENT_ID);
+    html5QrRef.current = scanner;
+    scannerActiveRef.current = true;
+
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      (decodedText) => {
+        // Stop scanning immediately on success
+        stopScanner();
+        // Extract uid from URL or use raw text
+        try {
+          const url = new URL(decodedText);
+          const uidParam = url.searchParams.get('uid');
+          if (uidParam) {
+            fetchStampData(uidParam);
+          } else {
+            fetchStampData(decodedText.trim());
+          }
+        } catch {
+          fetchStampData(decodedText.trim());
+        }
+      },
+      () => {} // ignore per-frame errors
+    ).catch((err) => {
+      toast.error('Unable to access camera: ' + err);
+      setShowQRScanner(false);
+    });
+
+    return () => { stopScanner(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showQRScanner]);
+
+  const stopScanner = () => {
+    if (html5QrRef.current && scannerActiveRef.current) {
+      scannerActiveRef.current = false;
+      html5QrRef.current.stop().catch(() => {}).finally(() => {
+        html5QrRef.current = null;
+        setShowQRScanner(false);
+      });
+    } else {
+      setShowQRScanner(false);
+    }
+  };
 
   const fetchStampData = async (stampUid) => {
     try {
@@ -41,30 +87,6 @@ function Verify() {
   const handleManualSearch = (e) => {
     e.preventDefault();
     if (manualUid.trim()) { fetchStampData(manualUid.trim()); setManualUid(''); }
-  };
-
-  const startCamera = async () => {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast.error('Camera not supported on this device.'); return;
-      }
-      let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
-      catch { stream = await navigator.mediaDevices.getUserMedia({ video: true }); }
-      streamRef.current = stream;
-      setShowQRScanner(true);
-    } catch (error) {
-      if (error?.name === 'NotAllowedError') toast.error('Camera permission denied. Please allow camera access.');
-      else if (error?.name === 'NotFoundError') toast.error('No camera found on this device.');
-      else toast.error('Unable to access camera.');
-    }
-  };
-
-  const stopCamera = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      setShowQRScanner(false);
-    }
   };
 
   const getInfoRows = (stampData) => {
@@ -93,8 +115,7 @@ function Verify() {
 
   const Footer = () => (
     <footer className="vp-footer">
-      ©2026 , Powered by{' '}
-      <span>KPITB</span>
+      ©2026 , Powered by <span>KPITB</span>
     </footer>
   );
 
@@ -125,7 +146,7 @@ function Verify() {
               </button>
             </form>
             <div className="vp-divider"><span>OR</span></div>
-            <button onClick={startCamera} className="vp-btn vp-btn-outline">
+            <button onClick={() => setShowQRScanner(true)} className="vp-btn vp-btn-outline">
               <QrCodeScannerIcon fontSize="small" /> Scan QR Code
             </button>
           </div>
@@ -135,6 +156,7 @@ function Verify() {
     );
   }
 
+  // ── QR Scanner ──
   if (showQRScanner) {
     return (
       <div className="vp-page">
@@ -143,8 +165,11 @@ function Verify() {
             <h3 style={{ marginTop: 0, color: 'rgb(81,99,119)', fontFamily: 'Rubik, serif' }}>
               Point Camera at QR Code
             </h3>
-            <video ref={videoRef} autoPlay playsInline className="vp-video" />
-            <button onClick={stopCamera} className="vp-btn vp-btn-danger">Close Camera</button>
+            {/* html5-qrcode mounts into this div */}
+            <div id={QR_ELEMENT_ID} style={{ width: '100%' }} />
+            <button onClick={stopScanner} className="vp-btn vp-btn-danger" style={{ marginTop: 12 }}>
+              Close Scanner
+            </button>
           </div>
         </div>
         <Footer />
