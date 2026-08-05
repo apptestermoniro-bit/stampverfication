@@ -113,9 +113,22 @@ function Verify() {
     return rows;
   };
 
+  const formatStatus = (status) => {
+    if (!status) return '';
+    const s = status.toLowerCase();
+    if (s === 'verified') return 'Issued';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+
+  const formatChallanType = (type) => {
+    if (!type) return '';
+    if (type.toLowerCase() === 'non-judicial') return 'Original';
+    return type;
+  };
+
   const Footer = () => (
     <footer className="vp-footer">
-      ©2026 , Powered by <span>KPITB</span>
+      ©2026 , Powered by <b className="vp-footer-brand">KPITB</b>
     </footer>
   );
 
@@ -199,7 +212,7 @@ function Verify() {
                     <td className="TD"><b>Stamp Status</b></td>
                     <td className="TD">
                       <button className="vp-btn-success vp-btn-sm">
-                        {stamp.stamp_status.charAt(0).toUpperCase() + stamp.stamp_status.slice(1)}
+                        {formatStatus(stamp.stamp_status)}
                       </button>
                     </td>
                   </tr>
@@ -229,7 +242,7 @@ function Verify() {
                     <td>{stamp.challan_number}</td>
                     <td>
                       <button className="vp-btn-success vp-btn-sm vp-btn-block">
-                        {stamp.challan_type}
+                        {formatChallanType(stamp.challan_type)}
                       </button>
                     </td>
                     <td>{stamp.branch_code}</td>

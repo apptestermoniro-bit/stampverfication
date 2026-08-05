@@ -413,12 +413,12 @@ thead.snipcss0-7-105-106 th {
   font-size: 0.9375rem;
   padding: 0.5rem 1.875rem;
 }
-.vp-footer a {
+.vp-footer-brand {
+  font-weight: 700;
   color: #677788;
-  text-decoration: none;
-  font-weight: 600;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.9375rem;
 }
-.vp-footer a:hover { color: #5a8dee; }
 
 /* ── Camera ── */
 .vp-video {

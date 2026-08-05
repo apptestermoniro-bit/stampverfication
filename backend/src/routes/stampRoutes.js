@@ -13,25 +13,23 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
-  }
+  destination: (req, file, cb) => { cb(null, uploadDir); },
+  filename: (req, file, cb) => { cb(null, `${Date.now()}-${file.originalname}`); },
 });
 
 const upload = multer({ storage });
 
-// Public route - verify stamp by unique ID
+// ── Public ──
 router.get('/verify/:uid', stampController.getStampByUniqueId);
 
-// Protected routes - require authentication
+// ── Protected — specific routes BEFORE /:id wildcard ──
+router.post('/bulk-import', authMiddleware, upload.single('file'), stampController.bulkImport);
 router.post('/', authMiddleware, stampController.createStamp);
 router.get('/', authMiddleware, stampController.getAllStamps);
+
+// ── Wildcard /:id must be last ──
 router.get('/:id', authMiddleware, stampController.getStampById);
 router.put('/:id', authMiddleware, stampController.updateStamp);
 router.delete('/:id', authMiddleware, stampController.deleteStamp);
-router.post('/bulk-import', authMiddleware, upload.single('file'), stampController.bulkImport);
 
 module.exports = router;
