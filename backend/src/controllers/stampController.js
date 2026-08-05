@@ -3,6 +3,8 @@ const fs = require('fs');
 const csv = require('csv-parser');
 const Stamp = require('../models/Stamp');
 
+const FRONTEND_BASE = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
+
 const generateUniqueId = () => {
   const timestamp = Date.now().toString(36).toUpperCase();
   const random = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -58,7 +60,7 @@ const createStamp = async (req, res) => {
   try {
     const stampData = req.body;
     const uniqueId = generateUniqueId();
-    const qrUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify?uid=${uniqueId}`;
+    const qrUrl = `${FRONTEND_BASE}/verify?uid=${uniqueId}`;
     const qrCodeDataUrl = await QRCode.toDataURL(qrUrl, {
       width: 300, margin: 2,
       color: { dark: '#000000', light: '#FFFFFF' },
@@ -205,7 +207,7 @@ const bulkImport = async (req, res) => {
           rowNumber++;
           try {
             const uniqueId = generateUniqueId();
-            const qrUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify?uid=${uniqueId}`;
+            const qrUrl = `${FRONTEND_BASE}/verify?uid=${uniqueId}`;
             const qrCodeDataUrl = await QRCode.toDataURL(qrUrl, { width: 300, margin: 2 });
             const infoRows = extractInfoRows(row);
 

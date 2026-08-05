@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const QRCode = require('qrcode');
 const Stamp = require('../models/Stamp');
 
-const FRONTEND_URL = process.env.FRONTEND_URL || 'https://estampingkp.online';
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'https://estampingkp.online').replace(/\/$/, '');
 
 const run = async () => {
   await mongoose.connect(process.env.MONGODB_URI);
