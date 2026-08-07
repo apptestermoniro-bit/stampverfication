@@ -218,3 +218,19 @@
 .btn-secondary { background: #95a5a6; color: #fff; }
 .btn-secondary:hover:not(:disabled) { background: #7f8c8d; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── Reset password panel ── */
+.reset-pw-panel {
+  background: #fffbf0;
+  border: 1px solid #f5e0a0;
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.reset-pw-form {
+  max-width: 340px;
+}
+.pw-changed {
+  font-size: 12px;
+  color: #e67e22;
+}

@@ -4,26 +4,18 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Add token to requests
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Auth API
 export const authAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
   verifyToken: () => api.get('/auth/verify'),
@@ -31,9 +23,9 @@ export const authAPI = {
   getAdmins: () => api.get('/auth/admins'),
   addAdmin: (data) => api.post('/auth/admins', data),
   deleteAdmin: (id) => api.delete(`/auth/admins/${id}`),
+  resetAdminPassword: (id, newPassword) => api.put(`/auth/admins/${id}/reset-password`, { newPassword }),
 };
 
-// Stamps API
 export const stampsAPI = {
   create: (stampData) => api.post('/stamps', stampData),
   getAll: (search = '') => api.get(`/stamps${search ? `?search=${search}` : ''}`),
@@ -45,9 +37,7 @@ export const stampsAPI = {
     const formData = new FormData();
     formData.append('file', file);
     return api.post('/stamps/bulk-import', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
 };

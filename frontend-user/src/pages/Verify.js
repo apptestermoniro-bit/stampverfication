@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Html5Qrcode } from 'html5-qrcode';
 import { stampsAPI } from '../services/api';
@@ -11,18 +11,24 @@ const QR_ELEMENT_ID = 'qr-reader';
 
 function Verify() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
   const [stamp, setStamp] = useState(null);
-  const [loading, setLoading] = useState(false);
+  // Start as true if uid param is present — skips showing search page flash
+  const uid = searchParams.get('uid');
+  const [loading, setLoading] = useState(!!uid);
   const [manualUid, setManualUid] = useState('');
   const [showQRScanner, setShowQRScanner] = useState(false);
   const html5QrRef = useRef(null);
   const scannerActiveRef = useRef(false);
 
-  const uid = searchParams.get('uid');
+  // Auto-fetch when uid is in URL (e.g. from QR code scan via phone camera)
+  useEffect(() => {
+    if (uid) fetchStampData(uid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
 
-  useEffect(() => { if (uid) fetchStampData(uid); }, [uid]);
-
-  // Start scanner when showQRScanner becomes true
+  // Start QR scanner when showQRScanner becomes true
   useEffect(() => {
     if (!showQRScanner) return;
 
@@ -34,9 +40,7 @@ function Verify() {
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 250, height: 250 } },
       (decodedText) => {
-        // Stop scanning immediately on success
         stopScanner();
-        // Extract uid from URL or use raw text
         try {
           const url = new URL(decodedText);
           const uidParam = url.searchParams.get('uid');
@@ -49,14 +53,14 @@ function Verify() {
           fetchStampData(decodedText.trim());
         }
       },
-      () => {} // ignore per-frame errors
+      () => {}
     ).catch((err) => {
       toast.error('Unable to access camera: ' + err);
       setShowQRScanner(false);
     });
 
     return () => { stopScanner(); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showQRScanner]);
 
   const stopScanner = () => {
@@ -132,6 +136,22 @@ function Verify() {
     </footer>
   );
 
+  // ── Loading state (when uid param present — no flash of search page) ──
+  if (loading) {
+    return (
+      <div className="vp-page">
+        <div className="vp-search-wrap">
+          <div className="vp-search-card" style={{ textAlign: 'center', padding: '2rem' }}>
+            <div style={{ color: 'rgb(81,99,119)', fontFamily: 'Rubik, sans-serif', fontSize: '1rem' }}>
+              Loading stamp details...
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   // ── Search / landing ──
   if (!stamp && !showQRScanner) {
     return (
@@ -178,7 +198,6 @@ function Verify() {
             <h3 style={{ marginTop: 0, color: 'rgb(81,99,119)', fontFamily: 'Rubik, serif' }}>
               Point Camera at QR Code
             </h3>
-            {/* html5-qrcode mounts into this div */}
             <div id={QR_ELEMENT_ID} style={{ width: '100%' }} />
             <button onClick={stopScanner} className="vp-btn vp-btn-danger" style={{ marginTop: 12 }}>
               Close Scanner
@@ -370,9 +389,9 @@ function Verify() {
               </div>
             ))}
 
-            {/* HOME */}
+            {/* HOME → navigates to 404 as client requested */}
             <div className="vp-home-wrap no-print">
-              <button onClick={() => setStamp(null)} className="vp-btn-success">
+              <button onClick={() => navigate('/home')} className="vp-btn-success">
                 HOME
               </button>
             </div>
