@@ -8,7 +8,7 @@ import './StampList.css';
 
 const VERIFY_URL = process.env.REACT_APP_VERIFY_URL || 'http://localhost:3000';
 
-function StampList({ stamps, onEdit, onDelete }) {
+function StampList({ stamps, onEdit, onDelete, canEdit = true, canDelete = true }) {
   if (stamps.length === 0) {
     return <div className="no-data">No stamps found</div>;
   }
@@ -54,34 +54,22 @@ function StampList({ stamps, onEdit, onDelete }) {
               </td>
               <td className="text-small">{new Date(stamp.created_at).toLocaleDateString()}</td>
               <td>
-                <button
-                  onClick={() => onEdit(stamp)}
-                  className="btn btn-sm btn-info"
-                  title="Edit"
-                >
-                  <EditIcon fontSize="small" /> Edit
-                </button>
-                <button
-                  onClick={() => onDelete(stamp.id)}
-                  className="btn btn-sm btn-danger"
-                  title="Delete"
-                >
-                  <DeleteIcon fontSize="small" /> Delete
-                </button>
-                <button
-                  onClick={() => handleShare(stamp)}
-                  className="btn btn-sm btn-share"
-                  title="Copy verification link"
-                >
+                {canEdit && (
+                  <button onClick={() => onEdit(stamp)} className="btn btn-sm btn-info" title="Edit">
+                    <EditIcon fontSize="small" /> Edit
+                  </button>
+                )}
+                {canDelete && (
+                  <button onClick={() => onDelete(stamp.id)} className="btn btn-sm btn-danger" title="Delete">
+                    <DeleteIcon fontSize="small" /> Delete
+                  </button>
+                )}
+                <button onClick={() => handleShare(stamp)} className="btn btn-sm btn-share" title="Copy verification link">
                   <ShareIcon fontSize="small" /> Share
                 </button>
                 {stamp.qr_code && (
-                  <a
-                    href={stamp.qr_code}
-                    download={`qr-${stamp.unique_id}.png`}
-                    className="btn btn-sm btn-secondary"
-                    title="Download QR"
-                  >
+                  <a href={stamp.qr_code} download={`qr-${stamp.unique_id}.png`}
+                    className="btn btn-sm btn-secondary" title="Download QR">
                     <QrCode2Icon fontSize="small" /> QR
                   </a>
                 )}

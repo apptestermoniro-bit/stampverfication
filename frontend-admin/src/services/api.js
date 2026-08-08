@@ -24,6 +24,7 @@ export const authAPI = {
   addAdmin: (data) => api.post('/auth/admins', data),
   deleteAdmin: (id) => api.delete(`/auth/admins/${id}`),
   resetAdminPassword: (id, newPassword) => api.put(`/auth/admins/${id}/reset-password`, { newPassword }),
+  updatePermissions: (id, permissions) => api.put(`/auth/admins/${id}/permissions`, { permissions }),
 };
 
 export const stampsAPI = {

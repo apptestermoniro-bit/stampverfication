@@ -8,7 +8,6 @@ import ChangePasswordModal from '../components/ChangePasswordModal';
 import ManageAdminsModal from '../components/ManageAdminsModal';
 import './Dashboard.css';
 
-// MUI Icons
 import SearchIcon from '@mui/icons-material/Search';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
@@ -32,14 +31,18 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+  const isSuperAdmin = currentUser.role === 'superadmin';
+  const perms = currentUser.permissions || {};
+
+  // Helper — superadmin always has everything
+  const can = (key) => isSuperAdmin || !!perms[key];
 
   useEffect(() => { fetchStamps(); }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target))
         setDropdownOpen(false);
-      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -69,8 +72,14 @@ function Dashboard() {
     navigate('/login');
   };
 
-  const handleEdit = (stamp) => { setEditingStamp(stamp); setShowForm(true); };
+  const handleEdit = (stamp) => {
+    if (!can('edit_stamp')) return toast.error('You do not have permission to edit stamps');
+    setEditingStamp(stamp);
+    setShowForm(true);
+  };
+
   const handleDelete = async (id) => {
+    if (!can('delete_stamp')) return toast.error('You do not have permission to delete stamps');
     if (!window.confirm('Delete this stamp?')) return;
     try {
       await stampsAPI.delete(id);
@@ -78,7 +87,12 @@ function Dashboard() {
       fetchStamps(searchTerm);
     } catch { toast.error('Error deleting stamp'); }
   };
-  const handleFormClose = () => { setShowForm(false); setEditingStamp(null); fetchStamps(searchTerm); };
+
+  const handleFormClose = () => {
+    setShowForm(false);
+    setEditingStamp(null);
+    fetchStamps(searchTerm);
+  };
 
   const handleBulkImport = async (e) => {
     const file = e.target.files[0];
@@ -87,7 +101,8 @@ function Dashboard() {
       setLoading(true);
       const response = await stampsAPI.bulkImport(file);
       toast.success(`Imported ${response.data.imported} stamps`);
-      if (response.data.errors.length > 0) toast.warning(`${response.data.errors.length} rows had errors`);
+      if (response.data.errors.length > 0)
+        toast.warning(`${response.data.errors.length} rows had errors`);
       setShowBulkImport(false);
       fetchStamps(searchTerm);
     } catch { toast.error('Error importing stamps'); }
@@ -102,7 +117,6 @@ function Dashboard() {
       <header className="dashboard-header no-print">
         <div className="container">
           <div className="header-content">
-            {/* Brand */}
             <div className="header-brand">
               <VerifiedUserIcon className="brand-icon" />
               <div>
@@ -111,7 +125,6 @@ function Dashboard() {
               </div>
             </div>
 
-            {/* User profile dropdown */}
             <div className="header-user" ref={dropdownRef}>
               <button className="user-profile-btn" onClick={() => setDropdownOpen(!dropdownOpen)}>
                 <div className="user-avatar">{getInitials(currentUser.username)}</div>
@@ -132,11 +145,13 @@ function Dashboard() {
                     </div>
                   </div>
                   <div className="dropdown-divider" />
-                  <button className="dropdown-item" onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
+                  <button className="dropdown-item"
+                    onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
                     <LockResetIcon fontSize="small" /> Change Password
                   </button>
-                  {currentUser.role === 'superadmin' && (
-                    <button className="dropdown-item" onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
+                  {isSuperAdmin && (
+                    <button className="dropdown-item"
+                      onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
                       <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
                     </button>
                   )}
@@ -164,16 +179,27 @@ function Dashboard() {
             />
           </div>
           <div className="action-buttons">
-            <button onClick={() => { setEditingStamp(null); setShowForm(true); }} className="btn btn-primary">
-              <AddCircleIcon fontSize="small" /> Add New Stamp
-            </button>
-            <button onClick={() => setShowBulkImport(!showBulkImport)} className="btn btn-secondary">
-              <UploadFileIcon fontSize="small" /> Bulk Import
-            </button>
+            {can('add_stamp') && (
+              <button onClick={() => { setEditingStamp(null); setShowForm(true); }} className="btn btn-primary">
+                <AddCircleIcon fontSize="small" /> Add New Stamp
+              </button>
+            )}
+            {can('bulk_import') && (
+              <button onClick={() => setShowBulkImport(!showBulkImport)} className="btn btn-secondary">
+                <UploadFileIcon fontSize="small" /> Bulk Import
+              </button>
+            )}
           </div>
         </div>
 
-        {showBulkImport && (
+        {/* Permission notice for read-only admins */}
+        {!isSuperAdmin && !can('add_stamp') && !can('edit_stamp') && !can('delete_stamp') && (
+          <div className="perm-notice">
+            👁 You have read-only access. Contact your superadmin to request additional permissions.
+          </div>
+        )}
+
+        {showBulkImport && can('bulk_import') && (
           <div className="card no-print">
             <h3>Bulk Import from CSV</h3>
             <p>Upload a CSV file with stamp data.</p>
@@ -184,11 +210,16 @@ function Dashboard() {
         {loading ? (
           <div className="loading">Loading stamps...</div>
         ) : (
-          <StampList stamps={stamps} onEdit={handleEdit} onDelete={handleDelete} />
+          <StampList
+            stamps={stamps}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            canEdit={can('edit_stamp')}
+            canDelete={can('delete_stamp')}
+          />
         )}
       </div>
 
-      {/* ── Modals ── */}
       {showForm && <StampForm stamp={editingStamp} onClose={handleFormClose} />}
       {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
       {showManageAdmins && <ManageAdminsModal onClose={() => setShowManageAdmins(false)} />}
