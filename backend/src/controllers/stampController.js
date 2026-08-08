@@ -104,17 +104,32 @@ const createStamp = async (req, res) => {
   }
 };
 
-// Get all stamps (with optional search)
+// Get all stamps (with optional search + pagination)
 const getAllStamps = async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, page = 1, limit = 10 } = req.query;
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+
     let query = {};
     if (search) {
       const s = new RegExp(search, 'i');
       query = { $or: [{ applicant_name: s }, { applicant_cnic: s }, { unique_id: s }, { stamp_number: s }] };
     }
-    const stamps = await Stamp.find(query).sort({ createdAt: -1 });
-    res.json({ stamps: stamps.map(serialize) });
+
+    const [stamps, total] = await Promise.all([
+      Stamp.find(query).sort({ createdAt: -1 }).skip(skip).limit(parseInt(limit)),
+      Stamp.countDocuments(query),
+    ]);
+
+    res.json({
+      stamps: stamps.map(serialize),
+      pagination: {
+        total,
+        page: parseInt(page),
+        limit: parseInt(limit),
+        totalPages: Math.ceil(total / parseInt(limit)),
+      },
+    });
   } catch (err) {
     res.status(500).json({ message: 'Error fetching stamps', error: err.message });
   }

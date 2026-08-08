@@ -27,6 +27,9 @@ function Dashboard() {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showManageAdmins, setShowManageAdmins] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
+  const PAGE_SIZE = 10;
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -37,7 +40,8 @@ function Dashboard() {
   // Helper — superadmin always has everything
   const can = (key) => isSuperAdmin || !!perms[key];
 
-  useEffect(() => { fetchStamps(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchStamps(searchTerm, page); }, [page]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -48,11 +52,12 @@ function Dashboard() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const fetchStamps = async (search = '') => {
+  const fetchStamps = async (search = '', currentPage = page) => {
     try {
       setLoading(true);
-      const response = await stampsAPI.getAll(search);
+      const response = await stampsAPI.getAll(search, currentPage, PAGE_SIZE);
       setStamps(response.data.stamps);
+      setPagination(response.data.pagination);
     } catch {
       toast.error('Error fetching stamps');
     } finally {
@@ -63,7 +68,8 @@ function Dashboard() {
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
-    fetchStamps(value);
+    setPage(1);
+    fetchStamps(value, 1);
   };
 
   const handleLogout = () => {
@@ -84,14 +90,17 @@ function Dashboard() {
     try {
       await stampsAPI.delete(id);
       toast.success('Stamp deleted');
-      fetchStamps(searchTerm);
+      // If last item on page, go back one
+      const newPage = stamps.length === 1 && page > 1 ? page - 1 : page;
+      setPage(newPage);
+      fetchStamps(searchTerm, newPage);
     } catch { toast.error('Error deleting stamp'); }
   };
 
   const handleFormClose = () => {
     setShowForm(false);
     setEditingStamp(null);
-    fetchStamps(searchTerm);
+    fetchStamps(searchTerm, page);
   };
 
   const handleBulkImport = async (e) => {
@@ -104,7 +113,8 @@ function Dashboard() {
       if (response.data.errors.length > 0)
         toast.warning(`${response.data.errors.length} rows had errors`);
       setShowBulkImport(false);
-      fetchStamps(searchTerm);
+      setPage(1);
+      fetchStamps(searchTerm, 1);
     } catch { toast.error('Error importing stamps'); }
     finally { setLoading(false); }
   };
@@ -216,6 +226,11 @@ function Dashboard() {
             onDelete={handleDelete}
             canEdit={can('edit_stamp')}
             canDelete={can('delete_stamp')}
+            page={page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            pageSize={PAGE_SIZE}
+            onPageChange={(p) => setPage(p)}
           />
         )}
       </div>
