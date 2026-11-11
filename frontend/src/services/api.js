@@ -36,7 +36,13 @@ export const authAPI = {
 // Stamps API
 export const stampsAPI = {
   create: (stampData) => api.post('/stamps', stampData),
-  getAll: (search = '') => api.get(`/stamps${search ? `?search=${search}` : ''}`),
+  getAll: (search = '', page = 1, limit = 10) => {
+    const params = new URLSearchParams();
+    if (search) params.append('search', search);
+    params.append('page', page);
+    params.append('limit', limit);
+    return api.get(`/stamps?${params.toString()}`);
+  },
   getById: (id) => api.get(`/stamps/${id}`),
   update: (id, stampData) => api.put(`/stamps/${id}`, stampData),
   delete: (id) => api.delete(`/stamps/${id}`),

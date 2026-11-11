@@ -37,13 +37,13 @@
 
 .nf-icon {
   font-size: 36px !important;
-  color: #27ae60;
+  color: #5B8DEE;
 }
 
 .nf-code {
   font-size: 64px;
   font-weight: 800;
-  color: #27ae60;
+  color: #5B8DEE;
   margin: 0;
   line-height: 1;
 }
@@ -82,15 +82,15 @@
 }
 
 .nf-btn-primary {
-  background: #27ae60;
+  background: #5B8DEE;
   color: #fff;
 }
 .nf-btn-primary:hover { background: #219150; }
 
 .nf-btn-outline {
   background: #fff;
-  color: #27ae60;
-  border: 1px solid #27ae60;
+  color: #5B8DEE;
+  border: 1px solid #5B8DEE;
 }
 .nf-btn-outline:hover { background: #f0faf4; }
 

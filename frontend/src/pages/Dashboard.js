@@ -6,6 +6,7 @@ import StampForm from '../components/StampForm';
 import StampList from '../components/StampList';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import ManageAdminsModal from '../components/ManageAdminsModal';
+import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import './Dashboard.css';
 
 // MUI Icons
@@ -29,12 +30,25 @@ function Dashboard() {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showManageAdmins, setShowManageAdmins] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    type: 'single', // 'single' or 'multi'
+    stampId: null,
+    stampIds: [],
+    stampName: ''
+  });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0
+  });
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
 
-  useEffect(() => { fetchStamps(); }, []);
+  useEffect(() => { fetchStamps(); }, [pagination.page]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -46,11 +60,16 @@ function Dashboard() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const fetchStamps = async (search = '') => {
+  const fetchStamps = async (search = searchTerm) => {
     try {
       setLoading(true);
-      const response = await stampsAPI.getAll(search);
+      const response = await stampsAPI.getAll(search, pagination.page, pagination.limit);
       setStamps(response.data.stamps);
+      setPagination(prev => ({
+        ...prev,
+        total: response.data.pagination.total,
+        totalPages: response.data.pagination.totalPages
+      }));
     } catch {
       toast.error('Error fetching stamps');
     } finally {
@@ -61,7 +80,12 @@ function Dashboard() {
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
+    setPagination(prev => ({ ...prev, page: 1 })); // Reset to page 1 on search
     fetchStamps(value);
+  };
+
+  const handlePageChange = (newPage) => {
+    setPagination(prev => ({ ...prev, page: newPage }));
   };
 
   const handleLogout = () => {
@@ -71,15 +95,53 @@ function Dashboard() {
   };
 
   const handleEdit = (stamp) => { setEditingStamp(stamp); setShowForm(true); };
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this stamp?')) return;
-    try {
-      await stampsAPI.delete(id);
-      toast.success('Stamp deleted');
-      fetchStamps(searchTerm);
-    } catch { toast.error('Error deleting stamp'); }
+  
+  const handleDelete = (id, stampName = '') => {
+    setDeleteModal({
+      isOpen: true,
+      type: 'single',
+      stampId: id,
+      stampIds: [],
+      stampName: stampName
+    });
   };
-  const handleFormClose = () => { setShowForm(false); setEditingStamp(null); fetchStamps(searchTerm); };
+
+  const confirmDelete = async () => {
+    try {
+      await stampsAPI.delete(deleteModal.stampId);
+      toast.success('Stamp deleted successfully');
+      fetchStamps(searchTerm);
+    } catch { 
+      toast.error('Error deleting stamp'); 
+    }
+  };
+
+  const handleMultiDelete = (ids) => {
+    setDeleteModal({
+      isOpen: true,
+      type: 'multi',
+      stampId: null,
+      stampIds: ids,
+      stampName: ''
+    });
+  };
+
+  const confirmMultiDelete = async () => {
+    try {
+      const deletePromises = deleteModal.stampIds.map(id => stampsAPI.delete(id));
+      await Promise.all(deletePromises);
+      toast.success(`Successfully deleted ${deleteModal.stampIds.length} stamp(s)`);
+      fetchStamps(searchTerm);
+    } catch (error) {
+      toast.error('Error deleting stamps');
+    }
+  };
+  
+  const handleFormClose = () => { 
+    setShowForm(false); 
+    setEditingStamp(null); 
+    fetchStamps(searchTerm); 
+  };
 
   const handleBulkImport = async (e) => {
     const file = e.target.files[0];
@@ -91,7 +153,9 @@ function Dashboard() {
       if (response.data.errors.length > 0) toast.warning(`${response.data.errors.length} rows had errors`);
       setShowBulkImport(false);
       fetchStamps(searchTerm);
-    } catch { toast.error('Error importing stamps'); }
+    } catch { 
+      toast.error('Error importing stamps'); 
+    }
     finally { setLoading(false); }
   };
 
@@ -183,7 +247,14 @@ function Dashboard() {
         {loading ? (
           <div className="loading">Loading stamps...</div>
         ) : (
-          <StampList stamps={stamps} onEdit={handleEdit} onDelete={handleDelete} />
+          <StampList 
+            stamps={stamps} 
+            onEdit={handleEdit} 
+            onDelete={handleDelete} 
+            onMultiDelete={handleMultiDelete}
+            pagination={pagination}
+            onPageChange={handlePageChange}
+          />
         )}
       </div>
 
@@ -191,6 +262,21 @@ function Dashboard() {
       {showForm && <StampForm stamp={editingStamp} onClose={handleFormClose} />}
       {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
       {showManageAdmins && <ManageAdminsModal onClose={() => setShowManageAdmins(false)} />}
+      
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })}
+        onConfirm={deleteModal.type === 'single' ? confirmDelete : confirmMultiDelete}
+        title={deleteModal.type === 'single' ? "Delete Stamp" : "Delete Multiple Stamps"}
+        message={deleteModal.type === 'single' 
+          ? "Are you sure you want to delete this stamp?" 
+          : `Are you sure you want to delete ${deleteModal.stampIds.length} stamps?`
+        }
+        itemName={deleteModal.stampName}
+        itemCount={deleteModal.type === 'single' ? 1 : deleteModal.stampIds.length}
+        type="stamp"
+      />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { authAPI } from '../services/api';
+import DeleteConfirmModal from './DeleteConfirmModal';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -14,6 +15,12 @@ function ManageAdminsModal({ onClose }) {
   const [form, setForm] = useState({ username: '', password: '', role: 'admin' });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    adminId: null,
+    adminName: '',
+    adminRole: ''
+  });
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
 
   useEffect(() => { fetchAdmins(); }, []);
@@ -42,11 +49,19 @@ function ManageAdminsModal({ onClose }) {
     }
   };
 
-  const handleDelete = async (id, username) => {
-    if (!window.confirm(`Delete admin "${username}"?`)) return;
+  const handleDelete = (id, username, role) => {
+    setDeleteModal({
+      isOpen: true,
+      adminId: id,
+      adminName: username,
+      adminRole: role
+    });
+  };
+
+  const confirmDelete = async () => {
     try {
-      await authAPI.deleteAdmin(id);
-      toast.success('Admin deleted');
+      await authAPI.deleteAdmin(deleteModal.adminId);
+      toast.success(`Admin "${deleteModal.adminName}" deleted successfully`);
       fetchAdmins();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete admin');
@@ -132,7 +147,7 @@ function ManageAdminsModal({ onClose }) {
                         {a.id !== currentUser.id ? (
                           <button
                             className="icon-btn icon-btn-danger"
-                            onClick={() => handleDelete(a.id, a.username)}
+                            onClick={() => handleDelete(a.id, a.username, a.role)}
                             title="Delete admin"
                           >
                             <DeleteIcon fontSize="small" />
@@ -148,6 +163,17 @@ function ManageAdminsModal({ onClose }) {
             </div>
           </div>
         </div>
+
+        {/* Delete Confirmation Modal */}
+        <DeleteConfirmModal
+          isOpen={deleteModal.isOpen}
+          onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })}
+          onConfirm={confirmDelete}
+          title={`Delete ${deleteModal.adminRole === 'superadmin' ? 'Super Admin' : 'Admin'}`}
+          message={`Are you sure you want to delete ${deleteModal.adminRole === 'superadmin' ? 'super admin' : 'admin'} user "${deleteModal.adminName}"?`}
+          itemName={deleteModal.adminName}
+          type="admin"
+        />
       </div>
     </div>
   );

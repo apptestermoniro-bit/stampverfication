@@ -6,11 +6,14 @@ import StampForm from '../components/StampForm';
 import StampList from '../components/StampList';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import ManageAdminsModal from '../components/ManageAdminsModal';
+import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import './Dashboard.css';
 
+// MUI Icons
 import SearchIcon from '@mui/icons-material/Search';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LockResetIcon from '@mui/icons-material/LockReset';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -27,37 +30,46 @@ function Dashboard() {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [showManageAdmins, setShowManageAdmins] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
-  const PAGE_SIZE = 10;
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    type: 'single', // 'single' or 'multi'
+    stampId: null,
+    stampIds: [],
+    stampName: ''
+  });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 0
+  });
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
-  const isSuperAdmin = currentUser.role === 'superadmin';
-  const perms = currentUser.permissions || {};
 
-  // Helper — superadmin always has everything
-  const can = (key) => isSuperAdmin || !!perms[key];
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { fetchStamps(searchTerm, page); }, [page]);
+  useEffect(() => { fetchStamps(); }, [pagination.page]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target))
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setDropdownOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const fetchStamps = async (search = '', currentPage = page) => {
+  const fetchStamps = async (search = searchTerm) => {
     try {
       setLoading(true);
-      const response = await stampsAPI.getAll(search, currentPage, PAGE_SIZE);
+      const response = await stampsAPI.getAll(search, pagination.page, pagination.limit);
       setStamps(response.data.stamps);
-      setPagination(response.data.pagination);
+      setPagination(prev => ({
+        ...prev,
+        total: response.data.pagination.total,
+        totalPages: response.data.pagination.totalPages
+      }));
     } catch {
       toast.error('Error fetching stamps');
     } finally {
@@ -68,8 +80,12 @@ function Dashboard() {
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
-    setPage(1);
-    fetchStamps(value, 1);
+    setPagination(prev => ({ ...prev, page: 1 })); // Reset to page 1 on search
+    fetchStamps(value);
+  };
+
+  const handlePageChange = (newPage) => {
+    setPagination(prev => ({ ...prev, page: newPage }));
   };
 
   const handleLogout = () => {
@@ -78,29 +94,53 @@ function Dashboard() {
     navigate('/login');
   };
 
-  const handleEdit = (stamp) => {
-    if (!can('edit_stamp')) return toast.error('You do not have permission to edit stamps');
-    setEditingStamp(stamp);
-    setShowForm(true);
+  const handleEdit = (stamp) => { setEditingStamp(stamp); setShowForm(true); };
+  
+  const handleDelete = (id, stampName = '') => {
+    setDeleteModal({
+      isOpen: true,
+      type: 'single',
+      stampId: id,
+      stampIds: [],
+      stampName: stampName
+    });
   };
 
-  const handleDelete = async (id) => {
-    if (!can('delete_stamp')) return toast.error('You do not have permission to delete stamps');
-    if (!window.confirm('Delete this stamp?')) return;
+  const confirmDelete = async () => {
     try {
-      await stampsAPI.delete(id);
-      toast.success('Stamp deleted');
-      // If last item on page, go back one
-      const newPage = stamps.length === 1 && page > 1 ? page - 1 : page;
-      setPage(newPage);
-      fetchStamps(searchTerm, newPage);
-    } catch { toast.error('Error deleting stamp'); }
+      await stampsAPI.delete(deleteModal.stampId);
+      toast.success('Stamp deleted successfully');
+      fetchStamps(searchTerm);
+    } catch { 
+      toast.error('Error deleting stamp'); 
+    }
   };
 
-  const handleFormClose = () => {
-    setShowForm(false);
-    setEditingStamp(null);
-    fetchStamps(searchTerm, page);
+  const handleMultiDelete = (ids) => {
+    setDeleteModal({
+      isOpen: true,
+      type: 'multi',
+      stampId: null,
+      stampIds: ids,
+      stampName: ''
+    });
+  };
+
+  const confirmMultiDelete = async () => {
+    try {
+      const deletePromises = deleteModal.stampIds.map(id => stampsAPI.delete(id));
+      await Promise.all(deletePromises);
+      toast.success(`Successfully deleted ${deleteModal.stampIds.length} stamp(s)`);
+      fetchStamps(searchTerm);
+    } catch (error) {
+      toast.error('Error deleting stamps');
+    }
+  };
+  
+  const handleFormClose = () => { 
+    setShowForm(false); 
+    setEditingStamp(null); 
+    fetchStamps(searchTerm); 
   };
 
   const handleBulkImport = async (e) => {
@@ -110,12 +150,12 @@ function Dashboard() {
       setLoading(true);
       const response = await stampsAPI.bulkImport(file);
       toast.success(`Imported ${response.data.imported} stamps`);
-      if (response.data.errors.length > 0)
-        toast.warning(`${response.data.errors.length} rows had errors`);
+      if (response.data.errors.length > 0) toast.warning(`${response.data.errors.length} rows had errors`);
       setShowBulkImport(false);
-      setPage(1);
-      fetchStamps(searchTerm, 1);
-    } catch { toast.error('Error importing stamps'); }
+      fetchStamps(searchTerm);
+    } catch { 
+      toast.error('Error importing stamps'); 
+    }
     finally { setLoading(false); }
   };
 
@@ -127,6 +167,7 @@ function Dashboard() {
       <header className="dashboard-header no-print">
         <div className="container">
           <div className="header-content">
+            {/* Brand */}
             <div className="header-brand">
               <VerifiedUserIcon className="brand-icon" />
               <div>
@@ -135,6 +176,7 @@ function Dashboard() {
               </div>
             </div>
 
+            {/* User profile dropdown */}
             <div className="header-user" ref={dropdownRef}>
               <button className="user-profile-btn" onClick={() => setDropdownOpen(!dropdownOpen)}>
                 <div className="user-avatar">{getInitials(currentUser.username)}</div>
@@ -155,16 +197,12 @@ function Dashboard() {
                     </div>
                   </div>
                   <div className="dropdown-divider" />
-                  <button className="dropdown-item"
-                    onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
+                  <button className="dropdown-item" onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
                     <LockResetIcon fontSize="small" /> Change Password
                   </button>
-                  {isSuperAdmin && (
-                    <button className="dropdown-item"
-                      onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
-                      <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
-                    </button>
-                  )}
+                  <button className="dropdown-item" onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
+                    <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
+                  </button>
                   <div className="dropdown-divider" />
                   <button className="dropdown-item dropdown-item-danger" onClick={handleLogout}>
                     <LogoutIcon fontSize="small" /> Logout
@@ -189,27 +227,16 @@ function Dashboard() {
             />
           </div>
           <div className="action-buttons">
-            {can('add_stamp') && (
-              <button onClick={() => { setEditingStamp(null); setShowForm(true); }} className="btn btn-primary">
-                <AddCircleIcon fontSize="small" /> Add New Stamp
-              </button>
-            )}
-            {can('bulk_import') && (
-              <button onClick={() => setShowBulkImport(!showBulkImport)} className="btn btn-secondary">
-                <UploadFileIcon fontSize="small" /> Bulk Import
-              </button>
-            )}
+            <button onClick={() => { setEditingStamp(null); setShowForm(true); }} className="btn btn-primary">
+              <AddCircleIcon fontSize="small" /> Add New Stamp
+            </button>
+            <button onClick={() => setShowBulkImport(!showBulkImport)} className="btn btn-secondary">
+              <UploadFileIcon fontSize="small" /> Bulk Import
+            </button>
           </div>
         </div>
 
-        {/* Permission notice for read-only admins */}
-        {!isSuperAdmin && !can('add_stamp') && !can('edit_stamp') && !can('delete_stamp') && (
-          <div className="perm-notice">
-            👁 You have read-only access. Contact your superadmin to request additional permissions.
-          </div>
-        )}
-
-        {showBulkImport && can('bulk_import') && (
+        {showBulkImport && (
           <div className="card no-print">
             <h3>Bulk Import from CSV</h3>
             <p>Upload a CSV file with stamp data.</p>
@@ -220,24 +247,36 @@ function Dashboard() {
         {loading ? (
           <div className="loading">Loading stamps...</div>
         ) : (
-          <StampList
-            stamps={stamps}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            canEdit={can('edit_stamp')}
-            canDelete={can('delete_stamp')}
-            page={page}
-            totalPages={pagination.totalPages}
-            total={pagination.total}
-            pageSize={PAGE_SIZE}
-            onPageChange={(p) => setPage(p)}
+          <StampList 
+            stamps={stamps} 
+            onEdit={handleEdit} 
+            onDelete={handleDelete} 
+            onMultiDelete={handleMultiDelete}
+            pagination={pagination}
+            onPageChange={handlePageChange}
           />
         )}
       </div>
 
+      {/* ── Modals ── */}
       {showForm && <StampForm stamp={editingStamp} onClose={handleFormClose} />}
       {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
       {showManageAdmins && <ManageAdminsModal onClose={() => setShowManageAdmins(false)} />}
+      
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })}
+        onConfirm={deleteModal.type === 'single' ? confirmDelete : confirmMultiDelete}
+        title={deleteModal.type === 'single' ? "Delete Stamp" : "Delete Multiple Stamps"}
+        message={deleteModal.type === 'single' 
+          ? "Are you sure you want to delete this stamp?" 
+          : `Are you sure you want to delete ${deleteModal.stampIds.length} stamps?`
+        }
+        itemName={deleteModal.stampName}
+        itemCount={deleteModal.type === 'single' ? 1 : deleteModal.stampIds.length}
+        type="stamp"
+      />
     </div>
   );
 }

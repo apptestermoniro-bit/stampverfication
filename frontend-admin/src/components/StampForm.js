@@ -184,7 +184,7 @@ function StampForm({ stamp, onClose }) {
             <h3><ReceiptIcon className="section-icon" /> Challan Information</h3>
             <div className="form-grid">
               {renderField('challan_number', 'Challan Number')}
-              {renderField('challan_type', 'Challan Type', ['Judicial', 'Original'])}
+              {renderField('challan_type', 'Challan Type', ['Judicial', 'Non-Judicial'])}
               {renderField('branch_code', 'Branch Code')}
               {renderField('payment_reference', 'Payment Reference')}
               {renderField('payment_date', 'Payment Date', null, 'date')}
@@ -198,7 +198,7 @@ function StampForm({ stamp, onClose }) {
           <div className="form-section">
             <h3><GavelIcon className="section-icon" /> Deed Detail</h3>
             <div className="form-grid">
-              {renderField('stamp_paper_type', 'Stamp Paper Type', ['Judicial', 'Original'])}
+              {renderField('stamp_paper_type', 'Stamp Paper Type', ['Judicial', 'Non-Judicial'])}
               {renderField('challan_amount_paid_by', 'Challan Amount Paid By')}
               {renderField('deed_type', 'Deed Type')}
               {renderField('court_fee', 'Court Fee')}
@@ -301,11 +301,11 @@ function StampForm({ stamp, onClose }) {
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              <SaveIcon fontSize="small" /> {loading ? 'Saving...' : 'Save Stamp'}
-            </button>
-            <button type="button" onClick={onClose} className="btn btn-secondary">
+            <button type="button" onClick={onClose} className="btn btn-cancel">
               <CloseIcon fontSize="small" /> Cancel
+            </button>
+            <button type="submit" className="btn btn-save" disabled={loading}>
+              <SaveIcon fontSize="small" /> {loading ? 'Saving...' : (stamp ? 'Update Stamp' : 'Save Stamp')}
             </button>
           </div>
         </form>

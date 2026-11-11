@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const stampController = require('../controllers/stampController');
 const authMiddleware = require('../middleware/auth');
-const { requirePermission } = require('../middleware/auth');
+const { requirePermission, superadminOnly } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -23,8 +23,11 @@ router.get('/verify/:uid', stampController.getStampByUniqueId);
 router.get('/',    authMiddleware, requirePermission('view_stamp'),   stampController.getAllStamps);
 router.get('/:id', authMiddleware, requirePermission('view_stamp'),   stampController.getStampById);
 router.post('/',   authMiddleware, requirePermission('add_stamp'),    stampController.createStamp);
-router.put('/:id', authMiddleware, requirePermission('edit_stamp'),   stampController.updateStamp);
-router.delete('/:id', authMiddleware, requirePermission('delete_stamp'), stampController.deleteStamp);
+
+// ── ONLY SUPERADMIN CAN EDIT AND DELETE ──
+router.put('/:id', authMiddleware, superadminOnly, stampController.updateStamp);
+router.delete('/:id', authMiddleware, superadminOnly, stampController.deleteStamp);
+
 router.post('/bulk-import', authMiddleware, requirePermission('bulk_import'), upload.single('file'), stampController.bulkImport);
 
 module.exports = router;

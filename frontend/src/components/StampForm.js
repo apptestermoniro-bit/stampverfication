@@ -301,11 +301,11 @@ function StampForm({ stamp, onClose }) {
           </div>
 
           <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              <SaveIcon fontSize="small" /> {loading ? 'Saving...' : 'Save Stamp'}
-            </button>
-            <button type="button" onClick={onClose} className="btn btn-secondary">
+            <button type="button" onClick={onClose} className="btn btn-cancel">
               <CloseIcon fontSize="small" /> Cancel
+            </button>
+            <button type="submit" className="btn btn-save" disabled={loading}>
+              <SaveIcon fontSize="small" /> {loading ? 'Saving...' : (stamp ? 'Update Stamp' : 'Save Stamp')}
             </button>
           </div>
         </form>

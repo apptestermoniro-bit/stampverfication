@@ -68,8 +68,10 @@ const resetAdminPassword = async (req, res) => {
   try {
     const target = await User.findById(id);
     if (!target) return res.status(404).json({ message: 'User not found' });
-    if (target.role === 'superadmin' && String(target._id) !== String(req.user._id))
-      return res.status(403).json({ message: 'Cannot reset another superadmin password' });
+    // Superadmins can reset any admin's password, including other superadmins
+    // But cannot reset their own password (use change password for that)
+    if (String(target._id) === String(req.user._id))
+      return res.status(403).json({ message: 'Use change password to reset your own password' });
     target.password = await bcrypt.hash(newPassword, 10);
     target.passwordChangedAt = new Date();
     await target.save();
@@ -141,8 +143,7 @@ const deleteAdmin = async (req, res) => {
   try {
     const target = await User.findById(id);
     if (!target) return res.status(404).json({ message: 'User not found' });
-    if (target.role === 'superadmin')
-      return res.status(403).json({ message: 'Cannot delete a superadmin account' });
+    // Superadmins can now delete other superadmins (but not themselves)
     await User.findByIdAndDelete(id);
     res.json({ message: 'User deleted successfully' });
   } catch (err) {

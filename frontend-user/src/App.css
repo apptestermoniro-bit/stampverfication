@@ -5,16 +5,16 @@
 }
 
 :root {
-  --color-bg: #eef8f1;
+  --color-bg: #f0f4f8;
   --color-surface: #ffffff;
-  --color-primary: #27ae60;
-  --color-primary-dark: #1f8f4c;
-  --color-secondary: #24402e;
-  --color-muted: #6d7a70;
-  --color-border: #d8e9dc;
-  --color-heading: #1f3d28;
-  --color-text: #2f4a38;
-  --shadow: 0 16px 45px rgba(17, 83, 38, 0.12);
+  --color-primary: #5B8DEE;
+  --color-primary-dark: #4a7ad8;
+  --color-secondary: #3DD598;
+  --color-muted: #6b7280;
+  --color-border: #d1d5db;
+  --color-heading: #1f2937;
+  --color-text: #374151;
+  --shadow: 0 16px 45px rgba(91, 141, 238, 0.12);
 }
 
 body {
@@ -55,7 +55,7 @@ body {
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(39, 174, 96, 0.24);
+  box-shadow: 0 8px 24px rgba(91, 141, 238, 0.24);
 }
 
 .btn-secondary {
@@ -130,7 +130,7 @@ body {
 .form-group textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.16);
+  box-shadow: 0 0 0 4px rgba(91, 141, 238, 0.16);
 }
 
 .card {
@@ -261,7 +261,7 @@ table tr:hover {
 .loading {
   text-align: center;
   padding: 40px;
-  color: #667eea;
+  color: #5B8DEE;
   font-weight: 600;
 }
 
