@@ -93,7 +93,9 @@
 .vp-btn:hover { background-color: #4a7ad8; border-color: #4a7ad8; }
 .vp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .vp-btn-primary { background-color: #5B8DEE; border-color: #5B8DEE; }
+.vp-btn-primary:hover { background-color: #4a7ad8; border-color: #4a7ad8; }
 .vp-btn-outline { background-color: #3DD598; border-color: #3DD598; }
+.vp-btn-outline:hover { background-color: #2ec285; border-color: #2ec285; }
 .vp-btn-danger  { background-color: #ff5b5c; border-color: #ff5b5c; }
 .vp-btn-danger:hover { background-color: #e74c3c; }
 

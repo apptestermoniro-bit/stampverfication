@@ -63,8 +63,8 @@
 }
 .vp-search-input-wrap input:focus {
   outline: none;
-  border-color: #3DD598;
-  box-shadow: 0 0 0 3px rgba(57, 218, 138, 0.12);
+  border-color: #5B8DEE;
+  box-shadow: 0 0 0 3px rgba(91, 141, 238, 0.12);
 }
 
 .vp-divider { display: flex; align-items: center; gap: 10px; color: #bbb; font-size: 12px; }
@@ -82,18 +82,20 @@
   font-weight: 400;
   line-height: 1.4;
   color: #fff;
-  border: 1px solid #3DD598;
+  border: 1px solid #5B8DEE;
   border-radius: 0.25rem;
-  background-color: #3DD598;
+  background-color: #5B8DEE;
   transition: 0.2s ease-in-out;
   box-shadow: rgba(147, 158, 170, 0.4) 0px 2px 4px;
   font-family: inherit;
   box-sizing: border-box;
 }
-.vp-btn:hover { background-color: #2ec285; border-color: #2ec285; }
+.vp-btn:hover { background-color: #4a7ad8; border-color: #4a7ad8; }
 .vp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.vp-btn-primary { background-color: #3DD598; border-color: #3DD598; }
+.vp-btn-primary { background-color: #5B8DEE; border-color: #5B8DEE; }
+.vp-btn-primary:hover { background-color: #4a7ad8; border-color: #4a7ad8; }
 .vp-btn-outline { background-color: #3DD598; border-color: #3DD598; }
+.vp-btn-outline:hover { background-color: #2ec285; border-color: #2ec285; }
 .vp-btn-danger  { background-color: #ff5b5c; border-color: #ff5b5c; }
 .vp-btn-danger:hover { background-color: #e74c3c; }
 
@@ -413,12 +415,12 @@ thead.snipcss0-7-105-106 th {
   font-size: 0.9375rem;
   padding: 0.5rem 1.875rem;
 }
-.vp-footer-brand {
-  font-weight: 700;
+.vp-footer a {
   color: #677788;
-  font-family: "IBM Plex Sans", sans-serif;
-  font-size: 0.9375rem;
+  text-decoration: none;
+  font-weight: 600;
 }
+.vp-footer a:hover { color: #5a8dee; }
 
 /* ── Camera ── */
 .vp-video {

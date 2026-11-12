@@ -132,7 +132,7 @@ function Verify() {
 
   const Footer = () => (
     <footer className="vp-footer">
-      ©2026 , Powered by <b className="vp-footer-brand">KPITB</b>
+      ©{new Date().getFullYear()} , Powered by <b className="vp-footer-brand">KPITB</b>
     </footer>
   );
 

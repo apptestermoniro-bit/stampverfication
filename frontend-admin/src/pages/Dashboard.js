@@ -200,9 +200,11 @@ function Dashboard() {
                   <button className="dropdown-item" onClick={() => { setShowChangePassword(true); setDropdownOpen(false); }}>
                     <LockResetIcon fontSize="small" /> Change Password
                   </button>
-                  <button className="dropdown-item" onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
-                    <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
-                  </button>
+                  {currentUser.role === 'superadmin' && (
+                    <button className="dropdown-item" onClick={() => { setShowManageAdmins(true); setDropdownOpen(false); }}>
+                      <AdminPanelSettingsIcon fontSize="small" /> Manage Admins
+                    </button>
+                  )}
                   <div className="dropdown-divider" />
                   <button className="dropdown-item dropdown-item-danger" onClick={handleLogout}>
                     <LogoutIcon fontSize="small" /> Logout

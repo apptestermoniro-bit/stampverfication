@@ -18,7 +18,7 @@ function NotFound() {
         <div className="nf-actions">
         </div>
       </div>
-      <footer className="nf-footer">© 2026 _ Powered by KPITB</footer>
+      <footer className="nf-footer">© {new Date().getFullYear()} _ Powered by KPITB</footer>
     </div>
   );
 }
