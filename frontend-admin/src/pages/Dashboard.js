@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { stampsAPI } from '../services/api';
@@ -47,7 +47,7 @@ function Dashboard() {
 
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
 
-  useEffect(() => { fetchStamps(); }, [pagination.page, fetchStamps]);
+  useEffect(() => { fetchStamps(); }, [pagination.page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -59,7 +59,7 @@ function Dashboard() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const fetchStamps = useCallback(async (search = searchTerm) => {
+  const fetchStamps = async (search = searchTerm) => {
     try {
       setLoading(true);
       const response = await stampsAPI.getAll(search, pagination.page, pagination.limit);
@@ -74,7 +74,7 @@ function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, pagination.page, pagination.limit]);
+  };
 
   const handleSearch = (e) => {
     const value = e.target.value;
