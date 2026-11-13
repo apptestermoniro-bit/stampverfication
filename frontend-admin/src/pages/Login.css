@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #5B8DEE 0%, #3DD598 100%);
+  background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
   padding: 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 420px;
   animation: slideIn 0.45s ease-out;
-  border: 1px solid rgba(91, 141, 238, 0.12);
+  border: 1px solid rgba(39, 174, 96, 0.12);
 }
 
 @keyframes slideIn {
@@ -43,7 +43,7 @@
   height: 4px;
   margin: 18px auto 0;
   border-radius: 999px;
-  background: rgba(91, 141, 238, 0.25);
+  background: rgba(39, 174, 96, 0.25);
 }
 
 .login-header h1 {
@@ -88,7 +88,7 @@
 .form-group input:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(91, 141, 238, 0.14);
+  box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.14);
 }
 
 .btn {
@@ -111,7 +111,7 @@
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-dark);
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(91, 141, 238, 0.2);
+  box-shadow: 0 12px 26px rgba(39, 174, 96, 0.2);
 }
 
 .btn-primary:disabled {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { Html5Qrcode } from 'html5-qrcode';
 import { stampsAPI } from '../services/api';
@@ -11,6 +11,7 @@ const QR_ELEMENT_ID = 'qr-reader';
 
 function Verify() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [stamp, setStamp] = useState(null);
   const [loading, setLoading] = useState(false);
   const [manualUid, setManualUid] = useState('');
@@ -370,9 +371,9 @@ function Verify() {
               </div>
             ))}
 
-            {/* HOME */}
+            {/* HOME → navigates to 404 as client requested */}
             <div className="vp-home-wrap no-print">
-              <button onClick={() => setStamp(null)} className="vp-btn-success">
+              <button onClick={() => navigate('/home')} className="vp-btn-success">
                 HOME
               </button>
             </div>

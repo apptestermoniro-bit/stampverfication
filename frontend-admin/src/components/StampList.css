@@ -4,13 +4,13 @@
 
 /* Multi-select toolbar */
 .multi-select-toolbar {
-  background: linear-gradient(135deg, #5B8DEE 0%, #4a7ad8 100%);
+  background: linear-gradient(135deg, #27ae60 0%, #219150 100%);
   padding: 12px 20px;
   border-radius: 8px 8px 0 0;
   display: flex;
   align-items: center;
   gap: 15px;
-  box-shadow: 0 2px 8px rgba(91, 141, 238, 0.2);
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.2);
 }
 
 .selected-count {
@@ -83,7 +83,7 @@
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border-bottom: 3px solid #5B8DEE;
+  border-bottom: 3px solid #27ae60;
 }
 
 .stamp-table td {
@@ -125,11 +125,11 @@
   justify-content: center;
   border-radius: 4px;
   transition: all 0.2s;
-  color: #5B8DEE;
+  color: #27ae60;
 }
 
 .checkbox-btn:hover {
-  background: rgba(91, 141, 238, 0.1);
+  background: rgba(39, 174, 96, 0.1);
 }
 
 /* Text styles */
@@ -166,8 +166,8 @@
 }
 
 .copy-id-btn:hover {
-  background: rgba(91, 141, 238, 0.1);
-  color: #5B8DEE;
+  background: rgba(39, 174, 96, 0.1);
+  color: #27ae60;
 }
 
 .copy-id-btn.copied {
@@ -197,9 +197,9 @@
 }
 
 .badge-verified {
-  background: linear-gradient(135deg, #5B8DEE 0%, #4a7ad8 100%);
+  background: linear-gradient(135deg, #27ae60 0%, #219150 100%);
   color: white;
-  box-shadow: 0 2px 8px rgba(91, 141, 238, 0.3);
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
 }
 
 .badge-cancelled {
@@ -241,13 +241,13 @@
 }
 
 .action-btn-edit {
-  background: linear-gradient(135deg, #5B8DEE 0%, #4a7ad8 100%);
+  background: linear-gradient(135deg, #27ae60 0%, #219150 100%);
   color: white;
-  box-shadow: 0 2px 8px rgba(91, 141, 238, 0.3);
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
 }
 
 .action-btn-edit:hover {
-  box-shadow: 0 4px 12px rgba(91, 141, 238, 0.4);
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
 }
 
 .action-btn-delete {
@@ -322,18 +322,18 @@
 }
 
 .pagination-btn:hover:not(:disabled) {
-  background: #5B8DEE;
+  background: #27ae60;
   color: white;
-  border-color: #5B8DEE;
+  border-color: #27ae60;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(91, 141, 238, 0.3);
+  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
 }
 
 .pagination-btn.active {
-  background: linear-gradient(135deg, #5B8DEE 0%, #4a7ad8 100%);
+  background: linear-gradient(135deg, #27ae60 0%, #219150 100%);
   color: white;
-  border-color: #5B8DEE;
-  box-shadow: 0 2px 8px rgba(91, 141, 238, 0.3);
+  border-color: #27ae60;
+  box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
 }
 
 .pagination-btn:disabled {
