@@ -16,6 +16,9 @@ function NotFound() {
         <h2 className="nf-title">Page Not Found</h2>
         <p className="nf-desc">The page you're looking for doesn't exist or has been moved.</p>
         <div className="nf-actions">
+          <button className="nf-btn nf-btn-primary" onClick={() => navigate('/login')}>
+            Go to Login
+          </button>
         </div>
       </div>
       <footer className="nf-footer">© {new Date().getFullYear()} _ Powered by KPITB</footer>
