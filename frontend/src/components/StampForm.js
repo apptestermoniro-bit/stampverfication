@@ -21,7 +21,7 @@ function StampForm({ stamp, onClose }) {
     stamp_status: 'issued',
     total_paid_amount: '',
     challan_number: '',
-    challan_type: 'Judicial',
+    challan_type: 'Original',
     branch_code: '',
     payment_reference: '',
     payment_date: new Date().toISOString().split('T')[0],
@@ -184,7 +184,7 @@ function StampForm({ stamp, onClose }) {
             <h3><ReceiptIcon className="section-icon" /> Challan Information</h3>
             <div className="form-grid">
               {renderField('challan_number', 'Challan Number')}
-              {renderField('challan_type', 'Challan Type', ['Judicial', 'Non-Judicial'])}
+              {renderField('challan_type', 'Challan Type', ['Original'])}
               {renderField('branch_code', 'Branch Code')}
               {renderField('payment_reference', 'Payment Reference')}
               {renderField('payment_date', 'Payment Date', null, 'date')}
