@@ -18,6 +18,7 @@ const upload = multer({ storage });
 
 // ── Public ──
 router.get('/verify/:uid', stampController.getStampByUniqueId);
+router.get('/qr/:uid', stampController.generateQRCode);
 
 // ── Protected with permission checks ──
 router.get('/',    authMiddleware, requirePermission('view_stamp'),   stampController.getAllStamps);

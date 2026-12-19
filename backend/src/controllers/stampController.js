@@ -155,6 +155,30 @@ const getStampByUniqueId = async (req, res) => {
   }
 };
 
+// Generate QR code on-the-fly with current FRONTEND_URL
+const generateQRCode = async (req, res) => {
+  try {
+    const stamp = await Stamp.findOne({ unique_id: req.params.uid });
+    if (!stamp) return res.status(404).json({ message: 'Stamp not found' });
+
+    // Generate fresh QR code with current environment URL
+    const qrUrl = `${FRONTEND_BASE}/verify?uid=${stamp.unique_id}`;
+    const qrCodeDataUrl = await QRCode.toDataURL(qrUrl, {
+      width: 300, 
+      margin: 2,
+      color: { dark: '#000000', light: '#FFFFFF' },
+    });
+
+    res.json({ 
+      qr_code: qrCodeDataUrl,
+      qr_url: qrUrl,
+      unique_id: stamp.unique_id
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Error generating QR code', error: err.message });
+  }
+};
+
 // Update stamp
 const updateStamp = async (req, res) => {
   try {
@@ -264,4 +288,4 @@ const bulkImport = async (req, res) => {
   }
 };
 
-module.exports = { createStamp, getAllStamps, getStampById, getStampByUniqueId, updateStamp, deleteStamp, bulkImport };
+module.exports = { createStamp, getAllStamps, getStampById, getStampByUniqueId, generateQRCode, updateStamp, deleteStamp, bulkImport };

@@ -3,7 +3,6 @@ import ShareIcon from '@mui/icons-material/Share';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import QrCode2Icon from '@mui/icons-material/QrCode2';
-import VisibilityIcon from '@mui/icons-material/Visibility';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
@@ -55,6 +54,27 @@ function StampList({ stamps, onEdit, onDelete, onMultiDelete, pagination, onPage
       });
     } else {
       window.prompt('Copy this verification link:', link);
+    }
+  };
+
+  const handleDownloadQR = async (stamp) => {
+    try {
+      const API_URL = process.env.REACT_APP_API_URL.replace('/api', '');
+      const response = await fetch(`${API_URL}/api/stamps/qr/${stamp.unique_id}`);
+      const data = await response.json();
+      
+      if (data.qr_code) {
+        // Create download link
+        const link = document.createElement('a');
+        link.href = data.qr_code;
+        link.download = `qr-${stamp.unique_id}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success('QR Code downloaded');
+      }
+    } catch (error) {
+      toast.error('Failed to download QR code');
     }
   };
 
@@ -195,14 +215,13 @@ function StampList({ stamps, onEdit, onDelete, onMultiDelete, pagination, onPage
                       <ShareIcon fontSize="small" />
                     </button>
                     {stamp.qr_code && (
-                      <a
-                        href={stamp.qr_code}
-                        download={`qr-${stamp.unique_id}.png`}
+                      <button
+                        onClick={() => handleDownloadQR(stamp)}
                         className="action-btn action-btn-download"
                         title="Download QR code"
                       >
                         <QrCode2Icon fontSize="small" />
-                      </a>
+                      </button>
                     )}
                   </div>
                 </td>
